@@ -197,6 +197,15 @@
         <button class="btn-sec" id="btnSaveKey" style="flex:0 0 auto;">Simpan</button>
       </div>
 
+      <label class="field-label">Pilih Model AI Gemini</label>
+      <select id="modelSelect">
+        <option value="gemini-3.5-flash" selected>gemini-3.5-flash (Default)</option>
+        <option value="gemini-3.5-pro">gemini-3.5-pro</option>
+        <option value="gemini-3.0-flash">gemini-3.0-flash</option>
+        <option value="custom">Custom (Ketik sendiri)</option>
+      </select>
+      <input type="text" id="customModelInput" placeholder="Contoh: gemini-3.5-flash" style="display:none; margin-top:6px;" />
+
       <button class="btn-primary" id="btnAiAutoCrop">✂️ AI Auto-Crop & Buat Konten Viral</button>
       <div class="status-msg" id="aiStatus"></div>
 
@@ -305,7 +314,7 @@
       userImg: null,
       userImgDataUrl: null,
       bgImg: null,
-      crop: { top: 0, bottom: 0, left: 0, right: 0 }, // persen 0-100
+      crop: { top: 0, bottom: 0, left: 0, right: 0 },
       scale: 0.90,
       radius: 28,
       badge: 'KELUH KESAH NETIZEN',
@@ -532,7 +541,7 @@
         cursorY += bh + 34;
       }
 
-      // 2. Headline / Hook (Merah highlight gaya Reels viral)
+      // 2. Headline / Hook
       if (state.hookText.trim()) {
         ctx.save();
         ctx.font = '900 54px -apple-system, BlinkMacSystemFont, sans-serif';
@@ -698,7 +707,7 @@
       requestAnimationFrame(step);
     };
 
-    // API Key Storage
+    // API Key & Model Storage
     const apiKeyInput = document.getElementById('apiKeyInput');
     apiKeyInput.value = localStorage.getItem('reuploadr_gemini_key') || '';
     document.getElementById('btnSaveKey').onclick = () => {
@@ -706,6 +715,28 @@
       const st = document.getElementById('aiStatus');
       st.className = 'status-msg ok';
       st.textContent = '✅ API Key tersimpan di HP!';
+    };
+
+    const modelSelectEl = document.getElementById('modelSelect');
+    const customModelEl = document.getElementById('customModelInput');
+    const savedModel = localStorage.getItem('reuploadr_gemini_model');
+    if (savedModel) {
+      if ([...modelSelectEl.options].some(o => o.value === savedModel)) {
+        modelSelectEl.value = savedModel;
+      } else {
+        modelSelectEl.value = 'custom';
+        customModelEl.style.display = 'block';
+        customModelEl.value = savedModel;
+      }
+    }
+    modelSelectEl.onchange = () => {
+      customModelEl.style.display = modelSelectEl.value === 'custom' ? 'block' : 'none';
+      if (modelSelectEl.value !== 'custom') {
+        localStorage.setItem('reuploadr_gemini_model', modelSelectEl.value);
+      }
+    };
+    customModelEl.oninput = () => {
+      localStorage.setItem('reuploadr_gemini_model', customModelEl.value.trim());
     };
 
     // AI AUTO-CROP + HEADLINE + CAPTION (Gemini Vision)
@@ -725,10 +756,14 @@
         return;
       }
 
+      const selectedModel = modelSelectEl.value === 'custom'
+        ? (customModelEl.value.trim() || 'gemini-3.5-flash')
+        : modelSelectEl.value;
+
       btn.disabled = true;
       btn.textContent = '⏳ AI sedang mendeteksi area konten...';
       status.className = 'status-msg';
-      status.textContent = 'Menganalisis posisi teks postingan, membuang UI HP...';
+      status.textContent = `Menggunakan model ${selectedModel}...`;
 
       const base64Data = state.userImgDataUrl.split(',')[1];
       const mimeType = state.userImgDataUrl.substring(
@@ -748,7 +783,7 @@ Catatan: koordinat box_2d memakai skala 0 sampai 1000.`;
 
       try {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(selectedModel)}:generateContent?key=${encodeURIComponent(key)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -769,7 +804,6 @@ Catatan: koordinat box_2d memakai skala 0 sampai 1000.`;
         const cleaned = raw.replace(/```json|```/g, '').trim();
         const parsed = JSON.parse(cleaned);
 
-        // Terapkan hasil Auto-Crop
         if (Array.isArray(parsed.box_2d) && parsed.box_2d.length === 4) {
           const [ymin, xmin, ymax, xmax] = parsed.box_2d;
           const topPct = Math.max(0, Math.min(45, ymin / 10));
@@ -779,7 +813,6 @@ Catatan: koordinat box_2d memakai skala 0 sampai 1000.`;
           setCrop(topPct, bottomPct, leftPct, rightPct);
         }
 
-        // Terapkan Badge & Headline
         if (parsed.badge) {
           state.badge = parsed.badge;
           document.getElementById('badgeInput').value = parsed.badge;
@@ -789,7 +822,6 @@ Catatan: koordinat box_2d memakai skala 0 sampai 1000.`;
           document.getElementById('hookInput').value = parsed.headline;
         }
 
-        // Tampilkan Caption
         if (parsed.caption) {
           const box = document.getElementById('aiCaptionBox');
           const copyBtn = document.getElementById('btnCopyCaption');
