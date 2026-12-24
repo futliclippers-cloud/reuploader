@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Reuploadr — Screenshot to Reels 9:16 Studio</title>
+  <title>Reuploadr — AI Auto-Crop & Reels 9:16 Studio</title>
   <style>
     :root {
       --bg: #0b0b12;
@@ -14,18 +14,17 @@
       --muted: #9898b8;
       --accent: #6c5ce7;
       --accent-2: #a29bfe;
-      --danger: #ff7675;
+      --danger: #e53935;
       --success: #00b894;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 16px;
-      background: rgba(11, 11, 18, 0.9);
+      background: rgba(11, 11, 18, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -41,18 +40,15 @@
     .btn-export {
       background: linear-gradient(135deg, #6c5ce7, #8e44ad);
       color: #fff; border: none; border-radius: 10px;
-      padding: 9px 14px; font-size: 13px; font-weight: 600;
-      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .btn-export:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Container */
     .container { max-width: 520px; margin: 0 auto; padding: 14px; }
 
-    /* Preview Canvas */
     .preview-wrap {
       display: flex; flex-direction: column; align-items: center; gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .canvas-frame {
       width: 100%; max-width: 270px; aspect-ratio: 9 / 16;
@@ -60,7 +56,6 @@
       border: 1px solid var(--border);
       background: #000;
       box-shadow: 0 12px 32px rgba(0,0,0,0.5);
-      position: relative;
     }
     canvas { width: 100%; height: 100%; display: block; }
     .preview-actions {
@@ -71,10 +66,9 @@
       border: 1px solid var(--border); border-radius: 10px;
       padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .btn-sec.active { border-color: var(--accent-2); background: rgba(108, 92, 231, 0.2); }
+    .btn-sec.active { border-color: var(--accent-2); background: rgba(108, 92, 231, 0.25); }
     .hint { font-size: 11px; color: var(--muted); text-align: center; }
 
-    /* Tabs */
     .tabs {
       display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px;
       margin-bottom: 12px; scrollbar-width: none;
@@ -86,11 +80,8 @@
       border: 1px solid var(--border); border-radius: 999px;
       padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    /* Panel */
     .panel {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 16px; padding: 14px; display: none;
@@ -99,46 +90,38 @@
     .panel h2 { font-size: 14px; margin-bottom: 4px; }
     .panel .sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
 
-    /* Upload Box */
     .upload-label {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 6px; border: 2px dashed var(--border); border-radius: 14px;
-      padding: 24px 12px; text-align: center; cursor: pointer;
-      background: var(--card-2); transition: border-color 0.2s;
+      padding: 20px 12px; text-align: center; cursor: pointer;
+      background: var(--card-2);
     }
-    .upload-label:hover { border-color: var(--accent-2); }
     .upload-label input[type="file"] { display: none; }
     .upload-label strong { font-size: 13px; }
     .upload-label span { font-size: 11px; color: var(--muted); }
 
-    /* Controls */
     label.field-label {
       display: block; font-size: 12px; color: var(--muted);
       margin: 12px 0 6px; font-weight: 600;
     }
-    input[type="text"], input[type="number"], input[type="password"], textarea, select {
+    input[type="text"], input[type="number"], input[type="password"], select {
       width: 100%; background: var(--card-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; font-size: 13px; outline: none;
     }
-    textarea { resize: vertical; min-height: 70px; }
     input[type="range"] { width: 100%; accent-color: var(--accent); }
 
-    /* Theme Grid */
-    .theme-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    }
+    .crop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .theme-card {
       border: 2px solid var(--border); border-radius: 12px;
       padding: 6px; cursor: pointer; text-align: center; background: var(--card-2);
     }
     .theme-card.active { border-color: var(--accent-2); }
-    .theme-swatch {
-      height: 36px; border-radius: 8px; margin-bottom: 4px;
-    }
+    .theme-swatch { height: 34px; border-radius: 8px; margin-bottom: 4px; }
     .theme-card span { font-size: 11px; font-weight: 600; }
 
-    /* Duration Chips */
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       background: var(--card-2); color: var(--text);
@@ -147,35 +130,21 @@
     }
     .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    /* Buttons */
     .btn-primary {
-      width: 100%; background: var(--accent); color: #fff;
-      border: none; border-radius: 10px; padding: 11px;
-      font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 10px;
+      width: 100%; background: linear-gradient(135deg, #6c5ce7, #e84393); color: #fff;
+      border: none; border-radius: 10px; padding: 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px;
     }
-    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
-    .btn-row > button { flex: 1; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* AI Box */
     .ai-result {
       margin-top: 12px; padding: 10px; border-radius: 12px;
       background: var(--card-2); border: 1px solid var(--border);
       font-size: 12px; line-height: 1.5; white-space: pre-wrap;
     }
-    .hook-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px; border-radius: 10px; background: var(--bg);
-      border: 1px solid var(--border); margin-top: 6px;
-    }
-    .hook-item span { font-size: 12px; flex: 1; }
-    .mini-btn {
-      background: var(--accent); color: #fff; border: none; border-radius: 6px;
-      padding: 5px 8px; font-size: 11px; cursor: pointer; white-space: nowrap;
-    }
-    .status-msg {
-      margin-top: 8px; font-size: 12px; color: var(--accent-2);
-    }
-    .status-msg.err { color: var(--danger); }
+    .status-msg { margin-top: 8px; font-size: 12px; color: var(--accent-2); line-height: 1.4; }
+    .status-msg.err { color: #ff7675; }
+    .status-msg.ok { color: var(--success); }
   </style>
 </head>
 <body>
@@ -185,7 +154,7 @@
       <div class="logo">R</div>
       <div>
         <h1>Reuploadr</h1>
-        <p>Screenshot → Reels 9:16 Studio</p>
+        <p>AI Auto-Crop → Reels 9:16</p>
       </div>
     </div>
     <button class="btn-export" id="btnExportVideo">🎬 Export Video</button>
@@ -197,55 +166,102 @@
         <canvas id="canvas" width="1080" height="1920"></canvas>
       </div>
       <div class="preview-actions">
-        <button class="btn-sec" id="btnPlayPreview">▶ Preview Animasi</button>
+        <button class="btn-sec" id="btnPlayPreview">▶ Preview</button>
         <button class="btn-sec" id="btnSafeZone">📐 Safe Zone</button>
         <button class="btn-sec" id="btnExportPng">🖼 PNG</button>
       </div>
-      <p class="hint" id="exportStatus">Output: 1080×1920 (9:16) · Diproses langsung di browser HP.</p>
+      <p class="hint" id="exportStatus">Upload screenshot → AI otomatis potong & susun jadi konten Reels.</p>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="tab-upload">📸 Screenshot</button>
-      <button class="tab-btn" data-tab="tab-theme">🎨 Pilih Tema</button>
-      <button class="tab-btn" data-tab="tab-duration">⏱ Durasi & Animasi</button>
-      <button class="tab-btn" data-tab="tab-ai">✨ Hook & Caption</button>
+      <button class="tab-btn active" data-tab="tab-upload">📸 Upload & Auto-Crop</button>
+      <button class="tab-btn" data-tab="tab-text">🏷 Judul & Badge</button>
+      <button class="tab-btn" data-tab="tab-theme">🎨 Tema</button>
+      <button class="tab-btn" data-tab="tab-duration">⏱ Durasi</button>
     </div>
 
-    <!-- TAB 1: Upload -->
+    <!-- TAB 1: Upload & AI Auto-Crop -->
     <div class="panel active" id="tab-upload">
-      <h2>Upload Screenshot</h2>
-      <p class="sub">Pilih screenshot dari Threads, X, atau IG dari galeri HP kamu.</p>
+      <h2>Upload Screenshot & AI Auto-Crop</h2>
+      <p class="sub">Pilih screenshot penuh dari HP. AI akan memotong bagian ceritanya saja.</p>
+
       <label class="upload-label" for="fileInput">
-        <strong>📂 Ketuk untuk Pilih dari Galeri</strong>
-        <span>Mendukung JPG, JPEG, PNG, WEBP</span>
+        <strong>📂 Ketuk untuk Pilih Screenshot dari Galeri</strong>
+        <span>JPG, JPEG, PNG, WEBP</span>
         <input type="file" id="fileInput" accept="image/*" />
       </label>
 
-      <label class="field-label">Ukuran Screenshot (<span id="scaleVal">88</span>%)</label>
-      <input type="range" id="imgScale" min="50" max="100" value="88" />
+      <label class="field-label">Gemini API Key (Tersimpan di Browser HP)</label>
+      <div style="display:flex; gap:6px;">
+        <input type="password" id="apiKeyInput" placeholder="AIza..." />
+        <button class="btn-sec" id="btnSaveKey" style="flex:0 0 auto;">Simpan</button>
+      </div>
 
-      <label class="field-label">Sudut Membulat (<span id="radiusVal">36</span>px)</label>
-      <input type="range" id="imgRadius" min="0" max="80" value="36" />
+      <button class="btn-primary" id="btnAiAutoCrop">✂️ AI Auto-Crop & Buat Konten Viral</button>
+      <div class="status-msg" id="aiStatus"></div>
 
-      <label class="field-label">Watermark / Nama Akun (Opsional)</label>
-      <input type="text" id="watermarkInput" placeholder="@namakamu" />
+      <label class="field-label" style="margin-top:16px;">Penyesuaian Crop Manual (%)</label>
+      <div class="crop-grid">
+        <div>
+          <span class="hint">Atas: <b id="valTop">0</b>%</span>
+          <input type="range" id="cropTop" min="0" max="45" value="0" />
+        </div>
+        <div>
+          <span class="hint">Bawah: <b id="valBottom">0</b>%</span>
+          <input type="range" id="cropBottom" min="0" max="45" value="0" />
+        </div>
+        <div>
+          <span class="hint">Kiri: <b id="valLeft">0</b>%</span>
+          <input type="range" id="cropLeft" min="0" max="30" value="0" />
+        </div>
+        <div>
+          <span class="hint">Kanan: <b id="valRight">0</b>%</span>
+          <input type="range" id="cropRight" min="0" max="30" value="0" />
+        </div>
+      </div>
+
+      <button class="btn-sec" id="btnResetCrop" style="width:100%; margin-top:10px;">↺ Reset Crop</button>
+
+      <div class="ai-result" id="aiCaptionBox" style="display:none;"></div>
+      <button class="btn-sec" id="btnCopyCaption" style="width:100%; margin-top:8px; display:none;">📋 Salin Caption</button>
     </div>
 
-    <!-- TAB 2: Tema -->
+    <!-- TAB 2: Badge & Hook -->
+    <div class="panel" id="tab-text">
+      <h2>Label Kategori & Headline</h2>
+      <p class="sub">Gaya "Story Card" ala Reels viral (label atas, judul merah, & CTA).</p>
+
+      <label class="field-label">Label Kategori (Atas)</label>
+      <input type="text" id="badgeInput" placeholder="Contoh: KELUH KESAH NETIZEN" value="KELUH KESAH NETIZEN" />
+
+      <label class="field-label">Headline / Hook Utama</label>
+      <input type="text" id="hookInput" placeholder="Contoh: AKIBAT TERLALU BAIK SAMA TETANGGA..." />
+
+      <label class="field-label">Teks CTA Bawah</label>
+      <input type="text" id="ctaInput" value="BACA DI CAPTION" />
+
+      <label class="field-label">Watermark / Akun (Opsional)</label>
+      <input type="text" id="watermarkInput" placeholder="@namakamu" />
+
+      <label class="field-label">Ukuran Card Screenshot (<span id="scaleVal">90</span>%)</label>
+      <input type="range" id="imgScale" min="60" max="100" value="90" />
+    </div>
+
+    <!-- TAB 3: Tema -->
     <div class="panel" id="tab-theme">
       <h2>Pilih Tema Background</h2>
-      <p class="sub">Pilih tampilan background 9:16 agar screenshot lebih menonjol.</p>
+      <p class="sub">Pilih background gradient atau upload foto blur sendiri.</p>
       <div class="theme-grid" id="themeGrid"></div>
 
-      <label class="field-label">Atau Upload Foto Background Sendiri (Blur)</label>
+      <label class="field-label">Atau Upload Foto Background (Blur)</label>
       <label class="upload-label" for="bgFileInput" style="padding:14px;">
         <strong>🖼 Pilih Foto Background</strong>
-        <span>Otomatis diblur agar teks tetap jelas</span>
+        <span>Otomatis diblur agar cerita tetap mudah dibaca</span>
         <input type="file" id="bgFileInput" accept="image/*" />
       </label>
     </div>
 
-    <!-- TAB 3: Durasi & Animasi -->
+    <!-- TAB 4: Durasi -->
     <div class="panel" id="tab-duration">
       <h2>Durasi & Animasi Video</h2>
       <p class="sub">Atur panjang video Reels dan efek gerak halus.</p>
@@ -264,36 +280,10 @@
 
       <label class="field-label">Gaya Animasi</label>
       <select id="animStyle">
-        <option value="zoom">Zoom In Halus (Ken Burns)</option>
+        <option value="zoom">Zoom In Halus</option>
         <option value="float">Mengambang (Floating)</option>
         <option value="static">Diam (Statis)</option>
       </select>
-    </div>
-
-    <!-- TAB 4: Hook & Caption AI -->
-    <div class="panel" id="tab-ai">
-      <h2>Hook & Caption AI (Gemini)</h2>
-      <p class="sub">Tambahkan teks hook di atas kanvas & buat caption otomatis.</p>
-
-      <label class="field-label">Teks Hook di Atas Video</label>
-      <input type="text" id="hookInput" placeholder="Contoh: Ternyata ini alasan banyak yang gagal..." />
-
-      <label class="field-label">Gemini API Key (Opsional · Tersimpan di HP)</label>
-      <div style="display:flex; gap:6px;">
-        <input type="password" id="apiKeyInput" placeholder="AIza..." />
-        <button class="btn-sec" id="btnSaveKey" style="flex:0 0 auto;">Simpan</button>
-      </div>
-      <p class="hint" style="text-align:left; margin-top:4px;">Belum punya? Dapatkan gratis di Google AI Studio.</p>
-
-      <div class="btn-row">
-        <button class="btn-primary" id="btnAiGemini">✨ Analisa Screenshot (Gemini)</button>
-      </div>
-      <button class="btn-sec" id="btnLocalTemplate" style="width:100%; margin-top:8px;">⚡ Pakai Template Cepat (Tanpa API Key)</button>
-
-      <div class="status-msg" id="aiStatus"></div>
-      <div id="aiHooks"></div>
-      <div class="ai-result" id="aiCaptionBox" style="display:none;"></div>
-      <button class="btn-sec" id="btnCopyCaption" style="width:100%; margin-top:8px; display:none;">📋 Salin Caption</button>
     </div>
   </div>
 
@@ -303,11 +293,11 @@
 
     const themes = [
       { id: 'dark', name: 'Midnight', type: 'grad', colors: ['#141e30', '#243b55'] },
-      { id: 'purple', name: 'Violet', type: 'grad', colors: ['#2b1055', '#7597de'] },
-      { id: 'sunset', name: 'Sunset', type: 'grad', colors: ['#ff512f', '#dd2476'] },
+      { id: 'urban', name: 'Dark Urban', type: 'grad', colors: ['#1c1c1e', '#3a3a40'] },
+      { id: 'purple', name: 'Violet', type: 'grad', colors: ['#2b1055', '#6a11cb'] },
+      { id: 'crimson', name: 'Crimson', type: 'grad', colors: ['#2b0a0a', '#7f1d1d'] },
       { id: 'emerald', name: 'Emerald', type: 'grad', colors: ['#0f2027', '#2c5364'] },
-      { id: 'clean', name: 'Clean Light', type: 'grad', colors: ['#ece9e6', '#ffffff'], darkText: true },
-      { id: 'black', name: 'AMOLED', type: 'solid', color: '#08080c' }
+      { id: 'black', name: 'AMOLED', type: 'solid', color: '#09090d' }
     ];
 
     let state = {
@@ -315,9 +305,12 @@
       userImg: null,
       userImgDataUrl: null,
       bgImg: null,
-      scale: 0.88,
-      radius: 36,
+      crop: { top: 0, bottom: 0, left: 0, right: 0 }, // persen 0-100
+      scale: 0.90,
+      radius: 28,
+      badge: 'KELUH KESAH NETIZEN',
       hookText: '',
+      ctaText: 'BACA DI CAPTION',
       watermark: '',
       duration: 7,
       anim: 'zoom',
@@ -327,7 +320,7 @@
       rafId: null
     };
 
-    // Init Theme Grid
+    // Init themes
     const themeGrid = document.getElementById('themeGrid');
     themes.forEach((t, idx) => {
       const div = document.createElement('div');
@@ -354,7 +347,7 @@
       };
     });
 
-    // Upload Screenshot (Android-safe FileReader)
+    // Upload Screenshot
     document.getElementById('fileInput').addEventListener('change', function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -364,6 +357,7 @@
         img.onload = function () {
           state.userImg = img;
           state.userImgDataUrl = evt.target.result;
+          setCrop(0, 0, 0, 0);
           drawFrame(0);
         };
         img.src = evt.target.result;
@@ -371,7 +365,7 @@
       reader.readAsDataURL(file);
     });
 
-    // Upload Custom BG
+    // Upload BG
     document.getElementById('bgFileInput').addEventListener('change', function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -387,31 +381,44 @@
       reader.readAsDataURL(file);
     });
 
-    // Controls
+    function setCrop(top, bottom, left, right) {
+      state.crop = { top, bottom, left, right };
+      document.getElementById('cropTop').value = top;
+      document.getElementById('cropBottom').value = bottom;
+      document.getElementById('cropLeft').value = left;
+      document.getElementById('cropRight').value = right;
+      document.getElementById('valTop').textContent = Math.round(top);
+      document.getElementById('valBottom').textContent = Math.round(bottom);
+      document.getElementById('valLeft').textContent = Math.round(left);
+      document.getElementById('valRight').textContent = Math.round(right);
+    }
+
+    ['Top', 'Bottom', 'Left', 'Right'].forEach(side => {
+      document.getElementById('crop' + side).oninput = e => {
+        const val = Number(e.target.value);
+        state.crop[side.toLowerCase()] = val;
+        document.getElementById('val' + side).textContent = val;
+        drawFrame(0);
+      };
+    });
+    document.getElementById('btnResetCrop').onclick = () => {
+      setCrop(0, 0, 0, 0);
+      drawFrame(0);
+    };
+
+    // Text inputs
+    document.getElementById('badgeInput').oninput = e => { state.badge = e.target.value; drawFrame(0); };
+    document.getElementById('hookInput').oninput = e => { state.hookText = e.target.value; drawFrame(0); };
+    document.getElementById('ctaInput').oninput = e => { state.ctaText = e.target.value; drawFrame(0); };
+    document.getElementById('watermarkInput').oninput = e => { state.watermark = e.target.value.trim(); drawFrame(0); };
     document.getElementById('imgScale').oninput = e => {
       state.scale = e.target.value / 100;
       document.getElementById('scaleVal').textContent = e.target.value;
       drawFrame(0);
     };
-    document.getElementById('imgRadius').oninput = e => {
-      state.radius = Number(e.target.value);
-      document.getElementById('radiusVal').textContent = e.target.value;
-      drawFrame(0);
-    };
-    document.getElementById('watermarkInput').oninput = e => {
-      state.watermark = e.target.value.trim();
-      drawFrame(0);
-    };
-    document.getElementById('hookInput').oninput = e => {
-      state.hookText = e.target.value;
-      drawFrame(0);
-    };
-    document.getElementById('animStyle').onchange = e => {
-      state.anim = e.target.value;
-      drawFrame(0);
-    };
+    document.getElementById('animStyle').onchange = e => { state.anim = e.target.value; drawFrame(0); };
 
-    // Duration chips
+    // Duration
     document.querySelectorAll('#durationChips .chip').forEach(chip => {
       chip.onclick = () => {
         document.querySelectorAll('#durationChips .chip').forEach(c => c.classList.remove('active'));
@@ -421,29 +428,26 @@
       };
     });
     document.getElementById('customDuration').oninput = e => {
-      const v = Math.max(2, Math.min(60, Number(e.target.value) || 7));
-      state.duration = v;
+      state.duration = Math.max(2, Math.min(60, Number(e.target.value) || 7));
     };
 
-    // Safe Zone toggle
+    // Safe Zone & Preview
     document.getElementById('btnSafeZone').onclick = function () {
       state.showSafeZone = !state.showSafeZone;
       this.classList.toggle('active', state.showSafeZone);
       drawFrame(0);
     };
-
-    // Preview animation
     document.getElementById('btnPlayPreview').onclick = function () {
       if (state.playing) {
         state.playing = false;
         cancelAnimationFrame(state.rafId);
-        this.textContent = '▶ Preview Animasi';
+        this.textContent = '▶ Preview';
         drawFrame(0);
         return;
       }
       state.playing = true;
       state.animStart = performance.now();
-      this.textContent = '⏹ Stop Preview';
+      this.textContent = '⏹ Stop';
       const loop = (now) => {
         if (!state.playing) return;
         const elapsed = ((now - state.animStart) / 1000) % state.duration;
@@ -453,7 +457,7 @@
       state.rafId = requestAnimationFrame(loop);
     };
 
-    // Helpers
+    // Drawing Helpers
     function roundRect(ctx, x, y, w, h, r) {
       r = Math.min(r, w / 2, h / 2);
       ctx.beginPath();
@@ -465,22 +469,21 @@
       ctx.closePath();
     }
 
-    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    function getLines(ctx, text, maxWidth) {
       const words = text.split(' ');
+      const lines = [];
       let line = '';
-      let lines = [];
       for (let i = 0; i < words.length; i++) {
-        const testLine = line + words[i] + ' ';
-        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxWidth && i > 0) {
           lines.push(line.trim());
           line = words[i] + ' ';
         } else {
-          line = testLine;
+          line = test;
         }
       }
-      lines.push(line.trim());
-      lines.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
-      return lines.length;
+      if (line.trim()) lines.push(line.trim());
+      return lines;
     }
 
     function drawFrame(progress) {
@@ -490,11 +493,9 @@
       // Background
       if (state.bgImg) {
         ctx.save();
-        ctx.filter = 'blur(24px) brightness(0.6)';
-        const scaleBg = Math.max(W / state.bgImg.width, H / state.bgImg.height) * 1.1;
-        const bw = state.bgImg.width * scaleBg;
-        const bh = state.bgImg.height * scaleBg;
-        ctx.drawImage(state.bgImg, (W - bw) / 2, (H - bh) / 2, bw, bh);
+        ctx.filter = 'blur(22px) brightness(0.48)';
+        const sc = Math.max(W / state.bgImg.width, H / state.bgImg.height) * 1.1;
+        ctx.drawImage(state.bgImg, (W - state.bgImg.width * sc) / 2, (H - state.bgImg.height * sc) / 2, state.bgImg.width * sc, state.bgImg.height * sc);
         ctx.restore();
       } else if (state.theme.type === 'grad') {
         const g = ctx.createLinearGradient(0, 0, W, H);
@@ -507,141 +508,190 @@
         ctx.fillRect(0, 0, W, H);
       }
 
-      // Hook Text
-      if (state.hookText.trim()) {
+      let cursorY = 230;
+
+      // 1. Category Badge (Atas)
+      if (state.badge.trim()) {
         ctx.save();
-        ctx.font = '800 58px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.font = '800 30px -apple-system, BlinkMacSystemFont, sans-serif';
+        const txt = state.badge.trim().toUpperCase();
+        const tw = ctx.measureText(txt).width;
+        const bw = tw + 56, bh = 62;
+        const bx = (W - bw) / 2;
+        roundRect(ctx, bx, cursorY, bw, bh, 12);
+        ctx.fillStyle = '#0f0f15';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
-        ctx.fillStyle = state.theme.darkText && !state.bgImg ? '#111118' : '#ffffff';
-        ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        ctx.shadowBlur = 16;
-        wrapText(ctx, state.hookText.trim(), W / 2, 260, W - 160, 72);
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, W / 2, cursorY + bh / 2 + 1);
         ctx.restore();
+        cursorY += bh + 34;
       }
 
-      // Animation transform
-      let animScale = 1;
-      let offsetY = 0;
-      if (state.anim === 'zoom') animScale = 1 + 0.06 * progress;
-      if (state.anim === 'float') offsetY = Math.sin(progress * Math.PI * 2) * 18;
+      // 2. Headline / Hook (Merah highlight gaya Reels viral)
+      if (state.hookText.trim()) {
+        ctx.save();
+        ctx.font = '900 54px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const lines = getLines(ctx, state.hookText.trim().toUpperCase(), W - 180);
+        lines.slice(0, 3).forEach(line => {
+          const lw = ctx.measureText(line).width;
+          roundRect(ctx, (W - lw) / 2 - 22, cursorY - 6, lw + 44, 68, 10);
+          ctx.fillStyle = '#d32f2f';
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(line, W / 2, cursorY);
+          cursorY += 74;
+        });
+        ctx.restore();
+        cursorY += 28;
+      }
 
-      // Screenshot card
+      // 3. Cropped Screenshot Card
+      let animScale = 1, offsetY = 0;
+      if (state.anim === 'zoom') animScale = 1 + 0.04 * progress;
+      if (state.anim === 'float') offsetY = Math.sin(progress * Math.PI * 2) * 14;
+
       if (state.userImg) {
+        const iw = state.userImg.width;
+        const ih = state.userImg.height;
+        const sx = (state.crop.left / 100) * iw;
+        const sy = (state.crop.top / 100) * ih;
+        const sw = Math.max(40, iw * (1 - (state.crop.left + state.crop.right) / 100));
+        const sh = Math.max(40, ih * (1 - (state.crop.top + state.crop.bottom) / 100));
+
+        const availH = Math.max(400, (H - 340) - cursorY);
         const maxW = W * state.scale;
-        const maxH = H * 0.62;
-        const ratio = Math.min(maxW / state.userImg.width, maxH / state.userImg.height);
-        const dw = state.userImg.width * ratio * animScale;
-        const dh = state.userImg.height * ratio * animScale;
+        const ratio = Math.min(maxW / sw, availH / sh);
+        const dw = sw * ratio * animScale;
+        const dh = sh * ratio * animScale;
         const dx = (W - dw) / 2;
-        const dy = (H - dh) / 2 + (state.hookText.trim() ? 60 : 0) + offsetY;
+        const dy = cursorY + (availH - dh) / 2 + offsetY;
 
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowColor = 'rgba(0,0,0,0.6)';
         ctx.shadowBlur = 45;
-        ctx.shadowOffsetY = 20;
+        ctx.shadowOffsetY = 18;
         roundRect(ctx, dx, dy, dw, dh, state.radius);
-        ctx.fillStyle = '#000';
+        ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.restore();
 
         ctx.save();
         roundRect(ctx, dx, dy, dw, dh, state.radius);
         ctx.clip();
-        ctx.drawImage(state.userImg, dx, dy, dw, dh);
+        ctx.drawImage(state.userImg, sx, sy, sw, sh, dx, dy, dw, dh);
         ctx.restore();
       } else {
         ctx.save();
         ctx.textAlign = 'center';
-        ctx.fillStyle = state.theme.darkText && !state.bgImg ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.55)';
-        ctx.font = '600 40px -apple-system, sans-serif';
-        ctx.fillText('Upload screenshot di bawah', W / 2, H / 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.font = '600 38px -apple-system, sans-serif';
+        ctx.fillText('Upload screenshot dulu', W / 2, H / 2 + 40);
         ctx.font = '400 28px -apple-system, sans-serif';
-        ctx.fillText('Rasio 9:16 (1080×1920)', W / 2, H / 2 + 54);
+        ctx.fillText('Lalu ketuk AI Auto-Crop', W / 2, H / 2 + 95);
+        ctx.restore();
+      }
+
+      // 4. CTA Badge (Bawah)
+      if (state.ctaText.trim()) {
+        ctx.save();
+        ctx.font = '800 26px -apple-system, sans-serif';
+        const txt = state.ctaText.trim().toUpperCase();
+        const tw = ctx.measureText(txt).width;
+        const bw = tw + 48, bh = 52;
+        const by = H - 300;
+        roundRect(ctx, (W - bw) / 2, by, bw, bh, 999);
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, W / 2, by + bh / 2 + 1);
         ctx.restore();
       }
 
       // Watermark
       if (state.watermark) {
         ctx.save();
-        ctx.font = '600 32px -apple-system, sans-serif';
+        ctx.font = '600 28px -apple-system, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = state.theme.darkText && !state.bgImg ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.75)';
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
         ctx.fillText(state.watermark, W / 2, H - 220);
         ctx.restore();
       }
 
-      // Safe zone guide
+      // Safe zone
       if (state.showSafeZone) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 82, 82, 0.85)';
+        ctx.strokeStyle = 'rgba(255, 82, 82, 0.9)';
         ctx.lineWidth = 4;
         ctx.setLineDash([16, 12]);
         ctx.strokeRect(80, 180, W - 220, H - 520);
         ctx.fillStyle = 'rgba(255, 82, 82, 0.9)';
         ctx.font = '700 26px sans-serif';
-        ctx.fillText('SAFE ZONE REELS / TIKTOK', 100, 165);
+        ctx.fillText('SAFE ZONE REELS', 100, 165);
         ctx.restore();
       }
     }
 
     // Export PNG
     document.getElementById('btnExportPng').onclick = () => {
-      const prevSafe = state.showSafeZone;
+      const prev = state.showSafeZone;
       state.showSafeZone = false;
       drawFrame(0);
       const a = document.createElement('a');
       a.download = `reuploadr-${Date.now()}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
-      state.showSafeZone = prevSafe;
+      state.showSafeZone = prev;
       drawFrame(0);
     };
 
     // Export WebM Video
     document.getElementById('btnExportVideo').onclick = function () {
-      const btn = this;
-      const status = document.getElementById('exportStatus');
+      const btn = this, status = document.getElementById('exportStatus');
       if (typeof MediaRecorder === 'undefined') {
-        status.textContent = 'Browser ini tidak mendukung rekam video otomatis. Gunakan tombol PNG.';
+        status.textContent = 'Browser tidak mendukung rekam video. Gunakan tombol PNG.';
         return;
       }
-      const prevSafe = state.showSafeZone;
+      const prev = state.showSafeZone;
       state.showSafeZone = false;
       btn.disabled = true;
       btn.textContent = '⏳ Merender...';
-      status.textContent = `Sedang merender video ${state.duration} detik...`;
+      status.textContent = `Merender video ${state.duration} detik...`;
 
       const stream = canvas.captureStream(30);
-      let options = { mimeType: 'video/webm;codecs=vp9' };
-      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-        options = { mimeType: 'video/webm' };
-      }
-      const recorder = new MediaRecorder(stream, options);
+      let opts = { mimeType: 'video/webm;codecs=vp9' };
+      if (!MediaRecorder.isTypeSupported(opts.mimeType)) opts = { mimeType: 'video/webm' };
+      const recorder = new MediaRecorder(stream, opts);
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
         const blob = new Blob(chunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
+        a.href = URL.createObjectURL(blob);
         a.download = `reuploadr-${state.duration}s.webm`;
         a.click();
-        state.showSafeZone = prevSafe;
+        state.showSafeZone = prev;
         btn.disabled = false;
         btn.textContent = '🎬 Export Video';
-        status.textContent = 'Selesai! Video berhasil diunduh.';
+        status.textContent = 'Video berhasil diunduh!';
         drawFrame(0);
       };
-
       recorder.start();
       const start = performance.now();
       const step = (now) => {
         const elapsed = (now - start) / 1000;
-        if (elapsed >= state.duration) {
-          drawFrame(1);
-          recorder.stop();
-          return;
-        }
+        if (elapsed >= state.duration) { drawFrame(1); recorder.stop(); return; }
         drawFrame(elapsed / state.duration);
         requestAnimationFrame(step);
       };
@@ -653,47 +703,48 @@
     apiKeyInput.value = localStorage.getItem('reuploadr_gemini_key') || '';
     document.getElementById('btnSaveKey').onclick = () => {
       localStorage.setItem('reuploadr_gemini_key', apiKeyInput.value.trim());
-      document.getElementById('aiStatus').className = 'status-msg';
-      document.getElementById('aiStatus').textContent = 'API Key tersimpan di browser HP!';
+      const st = document.getElementById('aiStatus');
+      st.className = 'status-msg ok';
+      st.textContent = '✅ API Key tersimpan di HP!';
     };
 
-    // Local Template Fallback
-    document.getElementById('btnLocalTemplate').onclick = () => {
-      const hooks = [
-        'Jujur, baru sadar soal ini setelah baca postingan ini...',
-        'Banyak yang masih salah paham soal hal simpel ini 👇',
-        'Setuju atau nggak? Coba komen pendapatmu!'
-      ];
-      renderAiHooks(hooks);
-      showCaption(
-        'Kadang hal yang kelihatannya sepele justru paling sering kejadian.\n\nMenurut kalian gimana? Tulis pendapatnya di komentar ya! 👇\n\n#reels #threads #kontenviral #sharing'
-      );
-      document.getElementById('aiStatus').className = 'status-msg';
-      document.getElementById('aiStatus').textContent = 'Template lokal siap dipakai!';
-    };
-
-    // Gemini Vision API
-    document.getElementById('btnAiGemini').onclick = async () => {
+    // AI AUTO-CROP + HEADLINE + CAPTION (Gemini Vision)
+    document.getElementById('btnAiAutoCrop').onclick = async () => {
       const key = apiKeyInput.value.trim();
+      const btn = document.getElementById('btnAiAutoCrop');
       const status = document.getElementById('aiStatus');
-      if (!key) {
-        status.className = 'status-msg err';
-        status.textContent = 'Masukkan Gemini API Key dulu, atau pakai Template Cepat.';
-        return;
-      }
+
       if (!state.userImgDataUrl) {
         status.className = 'status-msg err';
-        status.textContent = 'Upload screenshot dulu di tab 📸 Screenshot.';
+        status.textContent = 'Upload screenshot dulu dari galeri HP.';
         return;
       }
+      if (!key) {
+        status.className = 'status-msg err';
+        status.textContent = 'Masukkan Gemini API Key dulu (bisa didapat gratis di Google AI Studio).';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ AI sedang mendeteksi area konten...';
       status.className = 'status-msg';
-      status.textContent = 'Sedang membaca screenshot dengan Gemini...';
+      status.textContent = 'Menganalisis posisi teks postingan, membuang UI HP...';
 
       const base64Data = state.userImgDataUrl.split(',')[1];
       const mimeType = state.userImgDataUrl.substring(
         state.userImgDataUrl.indexOf(':') + 1,
         state.userImgDataUrl.indexOf(';')
       ) || 'image/png';
+
+      const prompt = `Analisis screenshot aplikasi sosmed ini. Temukan bounding box TEPAT untuk area konten postingan/cerita utama saja (BUANG status bar atas HP, header navigasi aplikasi, tombol navigasi bawah HP, dan area kosong).
+Kembalikan HANYA JSON murni tanpa markdown:
+{
+  "box_2d": [ymin, xmin, ymax, xmax],
+  "badge": "LABEL KATEGORI SINGKAT 2-3 KATA HURUF BESAR (contoh: KELUH KESAH NETIZEN, TETANGGA TOXIC, TIPS HIDUP)",
+  "headline": "JUDUL HOOK VIRAL 4-7 KATA HURUF BESAR yang bikin penasaran",
+  "caption": "caption Bahasa Indonesia santai + pertanyaan pemancing komentar + 4 hashtag"
+}
+Catatan: koordinat box_2d memakai skala 0 sampai 1000.`;
 
       try {
         const res = await fetch(
@@ -704,9 +755,7 @@
             body: JSON.stringify({
               contents: [{
                 parts: [
-                  {
-                    text: 'Baca isi screenshot ini. Buat dalam Bahasa Indonesia santai untuk Reels/TikTok dengan format JSON murni tanpa markdown:\n{"hooks":["hook 1 max 8 kata","hook 2 max 8 kata","hook 3 max 8 kata"],"caption":"caption menarik + ajakan komentar + 4 hashtag"}'
-                  },
+                  { text: prompt },
                   { inline_data: { mime_type: mimeType, data: base64Data } }
                 ]
               }]
@@ -714,55 +763,58 @@
           }
         );
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || 'Gagal menghubungi Gemini API');
+        if (!res.ok) throw new Error(data.error?.message || 'Gagal memanggil Gemini API');
+
         const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const cleaned = raw.replace(/```json|```/g, '').trim();
         const parsed = JSON.parse(cleaned);
-        renderAiHooks(parsed.hooks || []);
-        showCaption(parsed.caption || raw);
-        status.textContent = 'Selesai! Pilih hook untuk langsung dipasang ke kanvas.';
+
+        // Terapkan hasil Auto-Crop
+        if (Array.isArray(parsed.box_2d) && parsed.box_2d.length === 4) {
+          const [ymin, xmin, ymax, xmax] = parsed.box_2d;
+          const topPct = Math.max(0, Math.min(45, ymin / 10));
+          const leftPct = Math.max(0, Math.min(30, xmin / 10));
+          const bottomPct = Math.max(0, Math.min(45, (1000 - ymax) / 10));
+          const rightPct = Math.max(0, Math.min(30, (1000 - xmax) / 10));
+          setCrop(topPct, bottomPct, leftPct, rightPct);
+        }
+
+        // Terapkan Badge & Headline
+        if (parsed.badge) {
+          state.badge = parsed.badge;
+          document.getElementById('badgeInput').value = parsed.badge;
+        }
+        if (parsed.headline) {
+          state.hookText = parsed.headline;
+          document.getElementById('hookInput').value = parsed.headline;
+        }
+
+        // Tampilkan Caption
+        if (parsed.caption) {
+          const box = document.getElementById('aiCaptionBox');
+          const copyBtn = document.getElementById('btnCopyCaption');
+          box.style.display = 'block';
+          copyBtn.style.display = 'block';
+          box.textContent = parsed.caption;
+          copyBtn.onclick = () => {
+            navigator.clipboard.writeText(parsed.caption);
+            copyBtn.textContent = '✅ Tersalin!';
+            setTimeout(() => copyBtn.textContent = '📋 Salin Caption', 1500);
+          };
+        }
+
+        drawFrame(0);
+        status.className = 'status-msg ok';
+        status.textContent = '✅ Berhasil dipotong & disusun otomatis! Silakan cek pratinjau di atas.';
       } catch (err) {
         status.className = 'status-msg err';
         status.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✂️ AI Auto-Crop & Buat Konten Viral';
       }
     };
 
-    function renderAiHooks(hooks) {
-      const wrap = document.getElementById('aiHooks');
-      wrap.innerHTML = '';
-      hooks.forEach(h => {
-        const div = document.createElement('div');
-        div.className = 'hook-item';
-        const span = document.createElement('span');
-        span.textContent = h;
-        const btn = document.createElement('button');
-        btn.className = 'mini-btn';
-        btn.textContent = 'Pasang';
-        btn.onclick = () => {
-          state.hookText = h;
-          document.getElementById('hookInput').value = h;
-          drawFrame(0);
-        };
-        div.appendChild(span);
-        div.appendChild(btn);
-        wrap.appendChild(div);
-      });
-    }
-
-    function showCaption(text) {
-      const box = document.getElementById('aiCaptionBox');
-      const copyBtn = document.getElementById('btnCopyCaption');
-      box.style.display = 'block';
-      copyBtn.style.display = 'block';
-      box.textContent = text;
-      copyBtn.onclick = () => {
-        navigator.clipboard.writeText(text);
-        copyBtn.textContent = '✅ Tersalin!';
-        setTimeout(() => copyBtn.textContent = '📋 Salin Caption', 1500);
-      };
-    }
-
-    // Initial render
     drawFrame(0);
   </script>
 </body>
