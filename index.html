@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Reuploadr — AI Auto-Crop, Blur Username & Reels 9:16</title>
+  <title>Reuploadr — AI Auto-Crop, Blur Username & Reels 1080p</title>
   <style>
     :root {
       --bg: #0b0b12;
@@ -166,10 +166,10 @@
       <div class="logo">R</div>
       <div>
         <h1>Reuploadr</h1>
-        <p>Auto-Crop · Blur · Share FB</p>
+        <p>Auto-Crop · Blur · MP4 1080p</p>
       </div>
     </div>
-    <button class="btn-export" id="btnExportVideo">🎬 Export Video</button>
+    <button class="btn-export" id="btnExportVideo">🎬 Export MP4</button>
   </header>
 
   <div class="container">
@@ -183,7 +183,7 @@
         <button class="btn-sec" id="btnExportPng">🖼 PNG</button>
         <button class="btn-sec" id="btnShareFb" style="border-color:#1877f2; color:#7ab8ff;">📤 Share FB</button>
       </div>
-      <p class="hint" id="exportStatus">Upload screenshot → AI potong & sensor username otomatis.</p>
+      <p class="hint" id="exportStatus">Output: MP4 1080×1920 (8 Mbps) · Siap untuk Facebook Reels.</p>
     </div>
 
     <div class="tabs">
@@ -863,42 +863,72 @@
       }, 'image/png');
     };
 
-    // Export WebM Video
+    // Export MP4 1080p (1080x1920 Full HD · Bitrate 8 Mbps)
     document.getElementById('btnExportVideo').onclick = function () {
       const btn = this, status = document.getElementById('exportStatus');
       if (typeof MediaRecorder === 'undefined') {
         status.textContent = 'Browser tidak mendukung rekam video. Gunakan tombol PNG.';
         return;
       }
+
       const prev = state.showSafeZone;
       state.showSafeZone = false;
       btn.disabled = true;
-      btn.textContent = '⏳ Merender...';
-      status.textContent = `Merender video ${state.duration} detik...`;
+      btn.textContent = '⏳ Merender 1080p...';
+
+      const candidates = [
+        { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
+        { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+        { mime: 'video/mp4', ext: 'mp4' },
+        { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+        { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+        { mime: 'video/webm', ext: 'webm' }
+      ];
+
+      let selected = candidates.find(c => MediaRecorder.isTypeSupported(c.mime)) || { mime: '', ext: 'webm' };
+      const opts = { videoBitsPerSecond: 8000000 };
+      if (selected.mime) opts.mimeType = selected.mime;
+
+      status.textContent = `Merender ${selected.ext.toUpperCase()} 1080×1920 (${state.duration} dtk)...`;
 
       const stream = canvas.captureStream(30);
-      let opts = { mimeType: 'video/webm;codecs=vp9' };
-      if (!MediaRecorder.isTypeSupported(opts.mimeType)) opts = { mimeType: 'video/webm' };
-      const recorder = new MediaRecorder(stream, opts);
+      let recorder;
+      try {
+        recorder = new MediaRecorder(stream, opts);
+      } catch (e) {
+        recorder = new MediaRecorder(stream);
+        selected = { mime: 'video/webm', ext: 'webm' };
+      }
+
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'video/webm' });
+        const mimeType = recorder.mimeType || selected.mime || 'video/mp4';
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `reuploadr-${state.duration}s.webm`;
+        a.href = url;
+        a.download = `reuploadr-1080p-${state.duration}s.${ext}`;
         a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
         state.showSafeZone = prev;
         btn.disabled = false;
-        btn.textContent = '🎬 Export Video';
-        status.textContent = 'Video berhasil diunduh!';
+        btn.textContent = '🎬 Export MP4';
+        status.textContent = `✅ Selesai! Video ${ext.toUpperCase()} 1080p berhasil diunduh.`;
         drawFrame(0);
       };
+
       recorder.start();
       const start = performance.now();
       const step = (now) => {
         const elapsed = (now - start) / 1000;
-        if (elapsed >= state.duration) { drawFrame(1); recorder.stop(); return; }
+        if (elapsed >= state.duration) {
+          drawFrame(1);
+          recorder.stop();
+          return;
+        }
         drawFrame(elapsed / state.duration);
         requestAnimationFrame(step);
       };
