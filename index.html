@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Reuploadr — AI Auto-Crop & Reels 9:16 Studio</title>
+  <title>Reuploadr — AI Auto-Crop, Blur Username & Reels 9:16</title>
   <style>
     :root {
       --bg: #0b0b12;
@@ -59,12 +59,14 @@
     }
     canvas { width: 100%; height: 100%; display: block; }
     .preview-actions {
-      display: flex; gap: 8px; width: 100%; max-width: 300px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      width: 100%; max-width: 360px;
     }
     .btn-sec {
-      flex: 1; background: var(--card-2); color: var(--text);
+      background: var(--card-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 8px 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
     }
     .btn-sec.active { border-color: var(--accent-2); background: rgba(108, 92, 231, 0.25); }
     .hint { font-size: 11px; color: var(--muted); text-align: center; }
@@ -113,6 +115,14 @@
 
     .crop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-top: 10px;
+    }
+    .toggle-row span { font-size: 12px; font-weight: 600; }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+
     .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .theme-card {
       border: 2px solid var(--border); border-radius: 12px;
@@ -136,6 +146,8 @@
       font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px;
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-row > button { flex: 1; }
 
     .ai-result {
       margin-top: 12px; padding: 10px; border-radius: 12px;
@@ -154,7 +166,7 @@
       <div class="logo">R</div>
       <div>
         <h1>Reuploadr</h1>
-        <p>AI Auto-Crop → Reels 9:16</p>
+        <p>Auto-Crop · Blur · Share FB</p>
       </div>
     </div>
     <button class="btn-export" id="btnExportVideo">🎬 Export Video</button>
@@ -166,15 +178,17 @@
         <canvas id="canvas" width="1080" height="1920"></canvas>
       </div>
       <div class="preview-actions">
-        <button class="btn-sec" id="btnPlayPreview">▶ Preview</button>
-        <button class="btn-sec" id="btnSafeZone">📐 Safe Zone</button>
+        <button class="btn-sec" id="btnPlayPreview">▶ Play</button>
+        <button class="btn-sec" id="btnSafeZone">📐 Safe</button>
         <button class="btn-sec" id="btnExportPng">🖼 PNG</button>
+        <button class="btn-sec" id="btnShareFb" style="border-color:#1877f2; color:#7ab8ff;">📤 Share FB</button>
       </div>
-      <p class="hint" id="exportStatus">Upload screenshot → AI otomatis potong & susun jadi konten Reels.</p>
+      <p class="hint" id="exportStatus">Upload screenshot → AI potong & sensor username otomatis.</p>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="tab-upload">📸 Upload & Auto-Crop</button>
+      <button class="tab-btn active" data-tab="tab-upload">📸 Upload & AI</button>
+      <button class="tab-btn" data-tab="tab-blur">🙈 Blur Username</button>
       <button class="tab-btn" data-tab="tab-text">🏷 Judul & Badge</button>
       <button class="tab-btn" data-tab="tab-theme">🎨 Tema</button>
       <button class="tab-btn" data-tab="tab-duration">⏱ Durasi</button>
@@ -183,7 +197,7 @@
     <!-- TAB 1: Upload & AI Auto-Crop -->
     <div class="panel active" id="tab-upload">
       <h2>Upload Screenshot & AI Auto-Crop</h2>
-      <p class="sub">Pilih screenshot penuh dari HP. AI akan memotong bagian ceritanya saja.</p>
+      <p class="sub">AI otomatis memotong bagian cerita & mendeteksi username untuk disensor.</p>
 
       <label class="upload-label" for="fileInput">
         <strong>📂 Ketuk untuk Pilih Screenshot dari Galeri</strong>
@@ -194,7 +208,7 @@
       <label class="field-label">Gemini API Key (Tersimpan di Browser HP)</label>
       <div style="display:flex; gap:6px;">
         <input type="password" id="apiKeyInput" placeholder="AIza..." />
-        <button class="btn-sec" id="btnSaveKey" style="flex:0 0 auto;">Simpan</button>
+        <button class="btn-sec" id="btnSaveKey" style="flex:0 0 auto; padding:0 14px;">Simpan</button>
       </div>
 
       <label class="field-label">Pilih Model AI Gemini</label>
@@ -206,7 +220,7 @@
       </select>
       <input type="text" id="customModelInput" placeholder="Contoh: gemini-3.5-flash" style="display:none; margin-top:6px;" />
 
-      <button class="btn-primary" id="btnAiAutoCrop">✂️ AI Auto-Crop & Buat Konten Viral</button>
+      <button class="btn-primary" id="btnAiAutoCrop">✂️ AI Auto-Crop, Blur & Buat Konten</button>
       <div class="status-msg" id="aiStatus"></div>
 
       <label class="field-label" style="margin-top:16px;">Penyesuaian Crop Manual (%)</label>
@@ -229,13 +243,61 @@
         </div>
       </div>
 
-      <button class="btn-sec" id="btnResetCrop" style="width:100%; margin-top:10px;">↺ Reset Crop</button>
+      <button class="btn-sec" id="btnResetCrop" style="width:100%; margin-top:10px; padding:10px;">↺ Reset Crop</button>
 
       <div class="ai-result" id="aiCaptionBox" style="display:none;"></div>
-      <button class="btn-sec" id="btnCopyCaption" style="width:100%; margin-top:8px; display:none;">📋 Salin Caption</button>
+      <button class="btn-sec" id="btnCopyCaption" style="width:100%; margin-top:8px; padding:10px; display:none;">📋 Salin Caption</button>
     </div>
 
-    <!-- TAB 2: Badge & Hook -->
+    <!-- TAB 2: Blur Username -->
+    <div class="panel" id="tab-blur">
+      <h2>Sensor / Blur Username</h2>
+      <p class="sub">Otomatis dari AI atau atur kotak sensor manual di bagian atas postingan.</p>
+
+      <div class="toggle-row">
+        <span>Aktifkan Blur Username</span>
+        <input type="checkbox" id="blurEnabled" checked />
+      </div>
+
+      <label class="field-label">Kekuatan Blur (<span id="blurAmtVal">16</span>px)</label>
+      <input type="range" id="blurAmount" min="4" max="36" value="16" />
+
+      <label class="field-label">Gaya Sensor</label>
+      <select id="blurStyle">
+        <option value="blur">Blur Halus (Gaussian)</option>
+        <option value="pixel">Mosaik / Kotak Hitam</option>
+      </select>
+
+      <div class="btn-row">
+        <button class="btn-sec" id="btnAddManualBlur" style="padding:10px;">➕ Tambah Sensor Manual</button>
+        <button class="btn-sec" id="btnClearBlur" style="padding:10px;">🗑 Hapus Semua</button>
+      </div>
+      <p class="hint" id="blurInfo" style="margin-top:8px; text-align:left;">Area sensor aktif: 0 kotak.</p>
+
+      <div id="manualBlurControls" style="display:none; margin-top:12px;">
+        <label class="field-label">Atur Posisi Sensor Manual (%)</label>
+        <div class="crop-grid">
+          <div>
+            <span class="hint">Atas (Y): <b id="mbYVal">12</b>%</span>
+            <input type="range" id="mbY" min="0" max="90" value="12" />
+          </div>
+          <div>
+            <span class="hint">Kiri (X): <b id="mbXVal">5</b>%</span>
+            <input type="range" id="mbX" min="0" max="85" value="5" />
+          </div>
+          <div>
+            <span class="hint">Lebar: <b id="mbWVal">48</b>%</span>
+            <input type="range" id="mbW" min="10" max="90" value="48" />
+          </div>
+          <div>
+            <span class="hint">Tinggi: <b id="mbHVal">9</b>%</span>
+            <input type="range" id="mbH" min="3" max="30" value="9" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Badge & Hook -->
     <div class="panel" id="tab-text">
       <h2>Label Kategori & Headline</h2>
       <p class="sub">Gaya "Story Card" ala Reels viral (label atas, judul merah, & CTA).</p>
@@ -256,7 +318,7 @@
       <input type="range" id="imgScale" min="60" max="100" value="90" />
     </div>
 
-    <!-- TAB 3: Tema -->
+    <!-- TAB 4: Tema -->
     <div class="panel" id="tab-theme">
       <h2>Pilih Tema Background</h2>
       <p class="sub">Pilih background gradient atau upload foto blur sendiri.</p>
@@ -270,7 +332,7 @@
       </label>
     </div>
 
-    <!-- TAB 4: Durasi -->
+    <!-- TAB 5: Durasi -->
     <div class="panel" id="tab-duration">
       <h2>Durasi & Animasi Video</h2>
       <p class="sub">Atur panjang video Reels dan efek gerak halus.</p>
@@ -315,6 +377,10 @@
       userImgDataUrl: null,
       bgImg: null,
       crop: { top: 0, bottom: 0, left: 0, right: 0 },
+      blurEnabled: true,
+      blurAmount: 16,
+      blurStyle: 'blur',
+      blurBoxes: [],
       scale: 0.90,
       radius: 28,
       badge: 'KELUH KESAH NETIZEN',
@@ -367,6 +433,8 @@
           state.userImg = img;
           state.userImgDataUrl = evt.target.result;
           setCrop(0, 0, 0, 0);
+          state.blurBoxes = [];
+          updateBlurInfo();
           drawFrame(0);
         };
         img.src = evt.target.result;
@@ -415,6 +483,57 @@
       drawFrame(0);
     };
 
+    // Blur controls
+    function updateBlurInfo() {
+      document.getElementById('blurInfo').textContent = `Area sensor aktif: ${state.blurBoxes.length} kotak.`;
+    }
+    document.getElementById('blurEnabled').onchange = e => {
+      state.blurEnabled = e.target.checked;
+      drawFrame(0);
+    };
+    document.getElementById('blurAmount').oninput = e => {
+      state.blurAmount = Number(e.target.value);
+      document.getElementById('blurAmtVal').textContent = e.target.value;
+      drawFrame(0);
+    };
+    document.getElementById('blurStyle').onchange = e => {
+      state.blurStyle = e.target.value;
+      drawFrame(0);
+    };
+    document.getElementById('btnAddManualBlur').onclick = () => {
+      state.blurEnabled = true;
+      document.getElementById('blurEnabled').checked = true;
+      state.blurBoxes.push([120, 50, 210, 530]);
+      document.getElementById('manualBlurControls').style.display = 'block';
+      document.getElementById('mbY').value = 12;
+      document.getElementById('mbX').value = 5;
+      document.getElementById('mbW').value = 48;
+      document.getElementById('mbH').value = 9;
+      updateBlurInfo();
+      drawFrame(0);
+    };
+    document.getElementById('btnClearBlur').onclick = () => {
+      state.blurBoxes = [];
+      document.getElementById('manualBlurControls').style.display = 'none';
+      updateBlurInfo();
+      drawFrame(0);
+    };
+    ['mbY', 'mbX', 'mbW', 'mbH'].forEach(id => {
+      document.getElementById(id).oninput = () => {
+        if (state.blurBoxes.length === 0) return;
+        const y = Number(document.getElementById('mbY').value);
+        const x = Number(document.getElementById('mbX').value);
+        const w = Number(document.getElementById('mbW').value);
+        const h = Number(document.getElementById('mbH').value);
+        document.getElementById('mbYVal').textContent = y;
+        document.getElementById('mbXVal').textContent = x;
+        document.getElementById('mbWVal').textContent = w;
+        document.getElementById('mbHVal').textContent = h;
+        state.blurBoxes[state.blurBoxes.length - 1] = [y * 10, x * 10, (y + h) * 10, (x + w) * 10];
+        drawFrame(0);
+      };
+    });
+
     // Text inputs
     document.getElementById('badgeInput').oninput = e => { state.badge = e.target.value; drawFrame(0); };
     document.getElementById('hookInput').oninput = e => { state.hookText = e.target.value; drawFrame(0); };
@@ -450,7 +569,7 @@
       if (state.playing) {
         state.playing = false;
         cancelAnimationFrame(state.rafId);
-        this.textContent = '▶ Preview';
+        this.textContent = '▶ Play';
         drawFrame(0);
         return;
       }
@@ -519,7 +638,7 @@
 
       let cursorY = 230;
 
-      // 1. Category Badge (Atas)
+      // 1. Category Badge
       if (state.badge.trim()) {
         ctx.save();
         ctx.font = '800 30px -apple-system, BlinkMacSystemFont, sans-serif';
@@ -561,7 +680,7 @@
         cursorY += 28;
       }
 
-      // 3. Cropped Screenshot Card
+      // 3. Cropped Screenshot Card + Blur Username
       let animScale = 1, offsetY = 0;
       if (state.anim === 'zoom') animScale = 1 + 0.04 * progress;
       if (state.anim === 'float') offsetY = Math.sin(progress * Math.PI * 2) * 14;
@@ -595,6 +714,38 @@
         roundRect(ctx, dx, dy, dw, dh, state.radius);
         ctx.clip();
         ctx.drawImage(state.userImg, sx, sy, sw, sh, dx, dy, dw, dh);
+
+        if (state.blurEnabled && state.blurBoxes.length > 0) {
+          state.blurBoxes.forEach(box => {
+            const [ymin, xmin, ymax, xmax] = box;
+            const bxOrig = (xmin / 1000) * iw;
+            const byOrig = (ymin / 1000) * ih;
+            const bwOrig = ((xmax - xmin) / 1000) * iw;
+            const bhOrig = ((ymax - ymin) / 1000) * ih;
+
+            const bx = dx + ((bxOrig - sx) / sw) * dw;
+            const by = dy + ((byOrig - sy) / sh) * dh;
+            const bw = (bwOrig / sw) * dw;
+            const bh = (bhOrig / sh) * dh;
+
+            if (bw <= 2 || bh <= 2) return;
+
+            if (state.blurStyle === 'pixel') {
+              ctx.save();
+              roundRect(ctx, bx, by, bw, bh, 8);
+              ctx.fillStyle = '#111118';
+              ctx.fill();
+              ctx.restore();
+            } else {
+              ctx.save();
+              roundRect(ctx, bx, by, bw, bh, 8);
+              ctx.clip();
+              ctx.filter = `blur(${state.blurAmount}px)`;
+              ctx.drawImage(state.userImg, sx, sy, sw, sh, dx, dy, dw, dh);
+              ctx.restore();
+            }
+          });
+        }
         ctx.restore();
       } else {
         ctx.save();
@@ -607,7 +758,7 @@
         ctx.restore();
       }
 
-      // 4. CTA Badge (Bawah)
+      // 4. CTA Badge
       if (state.ctaText.trim()) {
         ctx.save();
         ctx.font = '800 26px -apple-system, sans-serif';
@@ -663,6 +814,53 @@
       a.click();
       state.showSafeZone = prev;
       drawFrame(0);
+    };
+
+    // SHARE KE FACEBOOK / REELS (Web Share API + Auto-Copy Caption)
+    document.getElementById('btnShareFb').onclick = async function () {
+      const status = document.getElementById('exportStatus');
+      const captionBox = document.getElementById('aiCaptionBox');
+      const captionText = (captionBox && captionBox.textContent.trim()) ? captionBox.textContent.trim() : '';
+
+      if (captionText && navigator.clipboard) {
+        try { await navigator.clipboard.writeText(captionText); } catch (_) {}
+      }
+
+      const prevSafe = state.showSafeZone;
+      state.showSafeZone = false;
+      drawFrame(0);
+
+      canvas.toBlob(async (blob) => {
+        state.showSafeZone = prevSafe;
+        drawFrame(0);
+        if (!blob) {
+          status.textContent = 'Gagal menyiapkan gambar untuk dibagikan.';
+          return;
+        }
+        const file = new File([blob], `reuploadr-${Date.now()}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'Reuploadr Reels',
+              text: captionText
+            });
+            status.textContent = captionText
+              ? '✅ Menu share dibuka & caption sudah disalin!'
+              : '✅ Menu share dibuka!';
+          } catch (err) {
+            if (err.name !== 'AbortError') status.textContent = 'Batal berbagi: ' + err.message;
+          }
+        } else {
+          const a = document.createElement('a');
+          a.download = file.name;
+          a.href = URL.createObjectURL(blob);
+          a.click();
+          status.textContent = captionText
+            ? 'Gambar diunduh & caption disalin! Silakan upload manual ke FB.'
+            : 'Gambar diunduh! Silakan upload manual ke FB.';
+        }
+      }, 'image/png');
     };
 
     // Export WebM Video
@@ -739,7 +937,7 @@
       localStorage.setItem('reuploadr_gemini_model', customModelEl.value.trim());
     };
 
-    // AI AUTO-CROP + HEADLINE + CAPTION (Gemini Vision)
+    // AI AUTO-CROP + AUTO-BLUR USERNAME + HEADLINE + CAPTION
     document.getElementById('btnAiAutoCrop').onclick = async () => {
       const key = apiKeyInput.value.trim();
       const btn = document.getElementById('btnAiAutoCrop');
@@ -761,7 +959,7 @@
         : modelSelectEl.value;
 
       btn.disabled = true;
-      btn.textContent = '⏳ AI sedang mendeteksi area konten...';
+      btn.textContent = '⏳ Mendeteksi cerita & username...';
       status.className = 'status-msg';
       status.textContent = `Menggunakan model ${selectedModel}...`;
 
@@ -771,15 +969,18 @@
         state.userImgDataUrl.indexOf(';')
       ) || 'image/png';
 
-      const prompt = `Analisis screenshot aplikasi sosmed ini. Temukan bounding box TEPAT untuk area konten postingan/cerita utama saja (BUANG status bar atas HP, header navigasi aplikasi, tombol navigasi bawah HP, dan area kosong).
+      const prompt = `Analisis screenshot aplikasi sosmed ini.
+1. Temukan bounding box TEPAT untuk area konten postingan/cerita utama saja (BUANG status bar atas HP, header navigasi aplikasi, tombol navigasi bawah HP, dan area kosong).
+2. Temukan SEMUA bounding box untuk username, nama akun, handle (@...), dan foto profil agar bisa disensor/blur.
 Kembalikan HANYA JSON murni tanpa markdown:
 {
   "box_2d": [ymin, xmin, ymax, xmax],
-  "badge": "LABEL KATEGORI SINGKAT 2-3 KATA HURUF BESAR (contoh: KELUH KESAH NETIZEN, TETANGGA TOXIC, TIPS HIDUP)",
-  "headline": "JUDUL HOOK VIRAL 4-7 KATA HURUF BESAR yang bikin penasaran",
+  "blur_boxes": [[ymin, xmin, ymax, xmax]],
+  "badge": "LABEL KATEGORI SINGKAT 2-3 KATA HURUF BESAR",
+  "headline": "JUDUL HOOK VIRAL 4-7 KATA HURUF BESAR",
   "caption": "caption Bahasa Indonesia santai + pertanyaan pemancing komentar + 4 hashtag"
 }
-Catatan: koordinat box_2d memakai skala 0 sampai 1000.`;
+Semua koordinat memakai skala 0 sampai 1000.`;
 
       try {
         const res = await fetch(
@@ -813,6 +1014,11 @@ Catatan: koordinat box_2d memakai skala 0 sampai 1000.`;
           setCrop(topPct, bottomPct, leftPct, rightPct);
         }
 
+        if (Array.isArray(parsed.blur_boxes)) {
+          state.blurBoxes = parsed.blur_boxes.filter(b => Array.isArray(b) && b.length === 4);
+          updateBlurInfo();
+        }
+
         if (parsed.badge) {
           state.badge = parsed.badge;
           document.getElementById('badgeInput').value = parsed.badge;
@@ -837,13 +1043,13 @@ Catatan: koordinat box_2d memakai skala 0 sampai 1000.`;
 
         drawFrame(0);
         status.className = 'status-msg ok';
-        status.textContent = '✅ Berhasil dipotong & disusun otomatis! Silakan cek pratinjau di atas.';
+        status.textContent = `✅ Selesai! Crop otomatis & ${state.blurBoxes.length} area username disensor.`;
       } catch (err) {
         status.className = 'status-msg err';
         status.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = '✂️ AI Auto-Crop & Buat Konten Viral';
+        btn.textContent = '✂️ AI Auto-Crop, Blur & Buat Konten';
       }
     };
 
