@@ -2,387 +2,478 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Reuploadr — AI Auto-Crop, Blur Username & Reels 1080p</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Reuploadr Studio — Video Editor Reels</title>
   <style>
     :root {
-      --bg: #0b0b12;
-      --card: #141422;
-      --card-2: #1c1c2e;
-      --border: #2a2a42;
-      --text: #f4f4f9;
-      --muted: #9898b8;
+      --bg: #07070c;
+      --surface: #11111a;
+      --surface-2: #191926;
+      --surface-3: #232336;
+      --border: #2a2a40;
+      --text: #f5f5fa;
+      --muted: #8e8ea8;
       --accent: #6c5ce7;
       --accent-2: #a29bfe;
+      --pink: #e84393;
       --danger: #e53935;
       --success: #00b894;
+      --fb: #1877f2;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+    * {
+      box-sizing: border-box; margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      height: 100dvh; width: 100vw; overflow: hidden;
+      background: var(--bg); color: var(--text);
+    }
 
-    header {
-      position: sticky; top: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px;
-      background: rgba(11, 11, 18, 0.92);
-      backdrop-filter: blur(10px);
+    /* App Shell Layout (CapCut / VN style) */
+    .app {
+      display: flex; flex-direction: column;
+      height: 100dvh; width: 100%;
+    }
+
+    /* Top Bar */
+    .topbar {
+      flex: 0 0 52px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 12px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .logo {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
       display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 18px; color: #fff;
+      font-weight: 900; font-size: 14px; color: #fff;
     }
-    .brand h1 { font-size: 16px; line-height: 1.1; }
-    .brand p { font-size: 11px; color: var(--muted); }
+    .brand span { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
+
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
+    .res-pill {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 8px; font-size: 11px; font-weight: 700; outline: none;
+    }
     .btn-export {
-      background: linear-gradient(135deg, #6c5ce7, #8e44ad);
-      color: #fff; border: none; border-radius: 10px;
-      padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      color: #fff; border: none; border-radius: 8px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .btn-export:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-export:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
-
-    .preview-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      margin-bottom: 14px;
+    /* Center Stage (Canvas Preview) */
+    .stage {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px 12px 6px;
+      background: radial-gradient(circle at center, #141424 0%, #07070c 75%);
+      position: relative; overflow: hidden;
     }
-    .canvas-frame {
-      width: 100%; max-width: 270px; aspect-ratio: 9 / 16;
-      border-radius: 18px; overflow: hidden;
+    .canvas-wrap {
+      height: 100%; max-height: 100%; aspect-ratio: 9 / 16;
+      border-radius: 14px; overflow: hidden;
       border: 1px solid var(--border);
       background: #000;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.7);
+      position: relative;
+      touch-action: none; /* Penting untuk drag & pinch-to-zoom */
     }
-    canvas { width: 100%; height: 100%; display: block; }
-    .preview-actions {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      width: 100%; max-width: 360px;
+    canvas {
+      width: 100%; height: 100%; display: block;
+      cursor: grab;
     }
-    .btn-sec {
-      background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 6px; font-size: 11px; font-weight: 600; cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-sec.active { border-color: var(--accent-2); background: rgba(108, 92, 231, 0.25); }
-    .hint { font-size: 11px; color: var(--muted); text-align: center; }
+    canvas:active { cursor: grabbing; }
 
-    .tabs {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px;
-      margin-bottom: 12px; scrollbar-width: none;
+    .stage-badge {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.68); color: #fff;
+      font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.15);
+      pointer-events: none; white-space: nowrap;
     }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      white-space: nowrap; flex-shrink: 0;
-      background: var(--card); color: var(--muted);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .panel {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; display: none;
+    /* Quick Playback Bar */
+    .transport {
+      flex: 0 0 38px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 0 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
+    .transport-left, .transport-right { display: flex; align-items: center; gap: 6px; }
+    .t-btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 5px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .t-btn.active { border-color: var(--accent-2); background: rgba(108, 92, 231, 0.28); }
+    .t-btn.fb { border-color: var(--fb); color: #7ab8ff; }
+    .status-pill {
+      font-size: 10px; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;
+    }
+
+    /* Bottom Drawer Panel */
+    .drawer {
+      flex: 0 0 215px;
+      background: var(--surface);
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+    }
+    .panel { display: none; }
     .panel.active { display: block; }
-    .panel h2 { font-size: 14px; margin-bottom: 4px; }
-    .panel .sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-
-    .upload-label {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 6px; border: 2px dashed var(--border); border-radius: 14px;
-      padding: 20px 12px; text-align: center; cursor: pointer;
-      background: var(--card-2);
+    .panel-title {
+      font-size: 12px; font-weight: 800; color: var(--text);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
     }
-    .upload-label input[type="file"] { display: none; }
-    .upload-label strong { font-size: 13px; }
-    .upload-label span { font-size: 11px; color: var(--muted); }
+    .panel-title span { font-size: 10px; font-weight: 500; color: var(--muted); }
 
-    label.field-label {
-      display: block; font-size: 12px; color: var(--muted);
-      margin: 12px 0 6px; font-weight: 600;
+    /* Form & Controls */
+    .upload-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 12px; border-radius: 10px;
+      border: 1.5px dashed var(--accent-2); background: rgba(108, 92, 231, 0.12);
+      color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .upload-btn input { display: none; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    label.lbl {
+      display: block; font-size: 11px; color: var(--muted);
+      margin: 9px 0 4px; font-weight: 600;
     }
     input[type="text"], input[type="number"], input[type="password"], select {
-      width: 100%; background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-size: 13px; outline: none;
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 12px; outline: none;
     }
-    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); height: 18px; }
 
-    .crop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary {
+      width: 100%; background: linear-gradient(135deg, var(--accent), var(--pink));
+      color: #fff; border: none; border-radius: 9px; padding: 10px;
+      font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .btn-primary:disabled { opacity: 0.55; }
+    .btn-sec {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
 
     .toggle-row {
       display: flex; align-items: center; justify-content: space-between;
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; margin-top: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 10px; margin-bottom: 6px;
     }
     .toggle-row span { font-size: 12px; font-weight: 600; }
-    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+    .toggle-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); }
 
-    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .theme-card {
-      border: 2px solid var(--border); border-radius: 12px;
-      padding: 6px; cursor: pointer; text-align: center; background: var(--card-2);
+      border: 2px solid var(--border); border-radius: 10px;
+      padding: 4px; cursor: pointer; text-align: center; background: var(--surface-2);
     }
     .theme-card.active { border-color: var(--accent-2); }
-    .theme-swatch { height: 34px; border-radius: 8px; margin-bottom: 4px; }
-    .theme-card span { font-size: 11px; font-weight: 600; }
+    .theme-swatch { height: 26px; border-radius: 6px; margin-bottom: 3px; }
+    .theme-card span { font-size: 10px; font-weight: 600; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
-      background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
     .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    .btn-primary {
-      width: 100%; background: linear-gradient(135deg, #6c5ce7, #e84393); color: #fff;
-      border: none; border-radius: 10px; padding: 12px;
-      font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px;
+    .ai-msg { font-size: 11px; margin-top: 6px; color: var(--accent-2); line-height: 1.35; }
+    .ai-msg.err { color: #ff7675; }
+    .ai-msg.ok { color: var(--success); }
+    .caption-box {
+      margin-top: 8px; padding: 8px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 11px; line-height: 1.4; white-space: pre-wrap;
     }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
-    .btn-row > button { flex: 1; }
 
-    .ai-result {
-      margin-top: 12px; padding: 10px; border-radius: 12px;
-      background: var(--card-2); border: 1px solid var(--border);
-      font-size: 12px; line-height: 1.5; white-space: pre-wrap;
+    /* Bottom Tool Dock (Icon Navigation) */
+    .dock {
+      flex: 0 0 58px;
+      display: flex; align-items: stretch;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      overflow-x: auto; scrollbar-width: none;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .status-msg { margin-top: 8px; font-size: 12px; color: var(--accent-2); line-height: 1.4; }
-    .status-msg.err { color: #ff7675; }
-    .status-msg.ok { color: var(--success); }
+    .dock::-webkit-scrollbar { display: none; }
+    .dock-btn {
+      flex: 1 0 60px;
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .dock-btn .ico { font-size: 17px; line-height: 1; }
+    .dock-btn.active { color: var(--accent-2); background: rgba(108, 92, 231, 0.1); }
   </style>
 </head>
 <body>
-
-  <header>
-    <div class="brand">
-      <div class="logo">R</div>
-      <div>
-        <h1>Reuploadr</h1>
-        <p>Auto-Crop · Blur · MP4 1080p</p>
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">R</div>
+        <span>Reuploadr</span>
       </div>
-    </div>
-    <button class="btn-export" id="btnExportVideo">🎬 Export MP4</button>
-  </header>
+      <div class="topbar-right">
+        <select id="resSelect" class="res-pill" title="Resolusi Output">
+          <option value="720x1280">720p</option>
+          <option value="1080x1920" selected>1080p</option>
+          <option value="1440x2560">2K</option>
+          <option value="2160x3840">4K</option>
+        </select>
+        <button class="btn-export" id="btnExportVideo">Export</button>
+      </div>
+    </header>
 
-  <div class="container">
-    <div class="preview-wrap">
-      <div class="canvas-frame">
+    <!-- PREVIEW STAGE -->
+    <main class="stage">
+      <div class="canvas-wrap" id="canvasWrap">
         <canvas id="canvas" width="1080" height="1920"></canvas>
+        <div class="stage-badge" id="stageHint">Geser & cubit kartu untuk atur posisi</div>
       </div>
-      <div class="preview-actions">
-        <button class="btn-sec" id="btnPlayPreview">▶ Play</button>
-        <button class="btn-sec" id="btnSafeZone">📐 Safe</button>
-        <button class="btn-sec" id="btnExportPng">🖼 PNG</button>
-        <button class="btn-sec" id="btnShareFb" style="border-color:#1877f2; color:#7ab8ff;">📤 Share FB</button>
+    </main>
+
+    <!-- TRANSPORT / QUICK ACTIONS -->
+    <div class="transport">
+      <div class="transport-left">
+        <button class="t-btn" id="btnPlayPreview">▶ Play</button>
+        <button class="t-btn" id="btnSafeZone">📐 Safe</button>
+        <button class="t-btn" id="btnExportPng">🖼 PNG</button>
       </div>
-      <p class="hint" id="exportStatus">Output: MP4 1080×1920 (8 Mbps) · Siap untuk Facebook Reels.</p>
+      <span class="status-pill" id="exportStatus">1080×1920 · 30fps</span>
+      <div class="transport-right">
+        <button class="t-btn fb" id="btnShareFb">📤 Share FB</button>
+      </div>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="tab-upload">📸 Upload & AI</button>
-      <button class="tab-btn" data-tab="tab-blur">🙈 Blur Username</button>
-      <button class="tab-btn" data-tab="tab-text">🏷 Judul & Badge</button>
-      <button class="tab-btn" data-tab="tab-theme">🎨 Tema</button>
-      <button class="tab-btn" data-tab="tab-duration">⏱ Durasi</button>
-    </div>
+    <!-- BOTTOM TOOL DRAWER -->
+    <section class="drawer">
+      <!-- TAB: MEDIA & AI -->
+      <div class="panel active" id="tab-media">
+        <div class="panel-title">Media & AI Auto-Crop <span>Deteksi cerita & username</span></div>
+        <label class="upload-btn" for="fileInput">
+          <span>📂 Pilih Screenshot dari Galeri</span>
+          <input type="file" id="fileInput" accept="image/*" />
+        </label>
 
-    <!-- TAB 1: Upload & AI Auto-Crop -->
-    <div class="panel active" id="tab-upload">
-      <h2>Upload Screenshot & AI Auto-Crop</h2>
-      <p class="sub">AI otomatis memotong bagian cerita & mendeteksi username untuk disensor.</p>
+        <div class="grid-2" style="margin-top:8px;">
+          <input type="password" id="apiKeyInput" placeholder="Gemini API Key" />
+          <select id="modelSelect">
+            <option value="gemini-3.5-flash" selected>gemini-3.5-flash</option>
+            <option value="gemini-3.5-pro">gemini-3.5-pro</option>
+            <option value="gemini-3.0-flash">gemini-3.0-flash</option>
+            <option value="custom">Custom...</option>
+          </select>
+        </div>
+        <input type="text" id="customModelInput" placeholder="Nama model custom" style="display:none; margin-top:6px;" />
 
-      <label class="upload-label" for="fileInput">
-        <strong>📂 Ketuk untuk Pilih Screenshot dari Galeri</strong>
-        <span>JPG, JPEG, PNG, WEBP</span>
-        <input type="file" id="fileInput" accept="image/*" />
-      </label>
-
-      <label class="field-label">Gemini API Key (Tersimpan di Browser HP)</label>
-      <div style="display:flex; gap:6px;">
-        <input type="password" id="apiKeyInput" placeholder="AIza..." />
-        <button class="btn-sec" id="btnSaveKey" style="flex:0 0 auto; padding:0 14px;">Simpan</button>
+        <div class="grid-2" style="margin-top:6px;">
+          <button class="btn-sec" id="btnSaveKey">💾 Simpan Key</button>
+          <button class="btn-primary" id="btnAiAutoCrop" style="margin-top:0;">✨ AI Auto-Crop & Blur</button>
+        </div>
+        <div class="ai-msg" id="aiStatus"></div>
+        <div class="caption-box" id="aiCaptionBox" style="display:none;"></div>
+        <button class="btn-sec" id="btnCopyCaption" style="width:100%; margin-top:6px; display:none;">📋 Salin Caption</button>
       </div>
 
-      <label class="field-label">Pilih Model AI Gemini</label>
-      <select id="modelSelect">
-        <option value="gemini-3.5-flash" selected>gemini-3.5-flash (Default)</option>
-        <option value="gemini-3.5-pro">gemini-3.5-pro</option>
-        <option value="gemini-3.0-flash">gemini-3.0-flash</option>
-        <option value="custom">Custom (Ketik sendiri)</option>
-      </select>
-      <input type="text" id="customModelInput" placeholder="Contoh: gemini-3.5-flash" style="display:none; margin-top:6px;" />
-
-      <button class="btn-primary" id="btnAiAutoCrop">✂️ AI Auto-Crop, Blur & Buat Konten</button>
-      <div class="status-msg" id="aiStatus"></div>
-
-      <label class="field-label" style="margin-top:16px;">Penyesuaian Crop Manual (%)</label>
-      <div class="crop-grid">
-        <div>
-          <span class="hint">Atas: <b id="valTop">0</b>%</span>
-          <input type="range" id="cropTop" min="0" max="45" value="0" />
+      <!-- TAB: TRANSFORM & CROP -->
+      <div class="panel" id="tab-transform">
+        <div class="panel-title">Posisi & Crop Kartu <span>Bisa digeser langsung di preview</span></div>
+        <div class="grid-2">
+          <button class="btn-sec" id="btnCenterCard">⌖ Posisi Tengah</button>
+          <button class="btn-sec" id="btnResetTransform">↺ Reset Posisi & Crop</button>
         </div>
-        <div>
-          <span class="hint">Bawah: <b id="valBottom">0</b>%</span>
-          <input type="range" id="cropBottom" min="0" max="45" value="0" />
-        </div>
-        <div>
-          <span class="hint">Kiri: <b id="valLeft">0</b>%</span>
-          <input type="range" id="cropLeft" min="0" max="30" value="0" />
-        </div>
-        <div>
-          <span class="hint">Kanan: <b id="valRight">0</b>%</span>
-          <input type="range" id="cropRight" min="0" max="30" value="0" />
-        </div>
-      </div>
 
-      <button class="btn-sec" id="btnResetCrop" style="width:100%; margin-top:10px; padding:10px;">↺ Reset Crop</button>
+        <label class="lbl">Ukuran Kartu (<span id="scaleVal">90</span>%)</label>
+        <input type="range" id="imgScale" min="35" max="150" value="90" />
 
-      <div class="ai-result" id="aiCaptionBox" style="display:none;"></div>
-      <button class="btn-sec" id="btnCopyCaption" style="width:100%; margin-top:8px; padding:10px; display:none;">📋 Salin Caption</button>
-    </div>
+        <label class="lbl">Sudut Membulat (<span id="radiusVal">28</span>px)</label>
+        <input type="range" id="imgRadius" min="0" max="90" value="28" />
 
-    <!-- TAB 2: Blur Username -->
-    <div class="panel" id="tab-blur">
-      <h2>Sensor / Blur Username</h2>
-      <p class="sub">Otomatis dari AI atau atur kotak sensor manual di bagian atas postingan.</p>
-
-      <div class="toggle-row">
-        <span>Aktifkan Blur Username</span>
-        <input type="checkbox" id="blurEnabled" checked />
-      </div>
-
-      <label class="field-label">Kekuatan Blur (<span id="blurAmtVal">16</span>px)</label>
-      <input type="range" id="blurAmount" min="4" max="36" value="16" />
-
-      <label class="field-label">Gaya Sensor</label>
-      <select id="blurStyle">
-        <option value="blur">Blur Halus (Gaussian)</option>
-        <option value="pixel">Mosaik / Kotak Hitam</option>
-      </select>
-
-      <div class="btn-row">
-        <button class="btn-sec" id="btnAddManualBlur" style="padding:10px;">➕ Tambah Sensor Manual</button>
-        <button class="btn-sec" id="btnClearBlur" style="padding:10px;">🗑 Hapus Semua</button>
-      </div>
-      <p class="hint" id="blurInfo" style="margin-top:8px; text-align:left;">Area sensor aktif: 0 kotak.</p>
-
-      <div id="manualBlurControls" style="display:none; margin-top:12px;">
-        <label class="field-label">Atur Posisi Sensor Manual (%)</label>
-        <div class="crop-grid">
+        <div class="grid-2">
           <div>
-            <span class="hint">Atas (Y): <b id="mbYVal">12</b>%</span>
-            <input type="range" id="mbY" min="0" max="90" value="12" />
+            <label class="lbl">Crop Atas (<span id="valTop">0</span>%)</label>
+            <input type="range" id="cropTop" min="0" max="45" value="0" />
           </div>
           <div>
-            <span class="hint">Kiri (X): <b id="mbXVal">5</b>%</span>
-            <input type="range" id="mbX" min="0" max="85" value="5" />
+            <label class="lbl">Crop Bawah (<span id="valBottom">0</span>%)</label>
+            <input type="range" id="cropBottom" min="0" max="45" value="0" />
           </div>
           <div>
-            <span class="hint">Lebar: <b id="mbWVal">48</b>%</span>
-            <input type="range" id="mbW" min="10" max="90" value="48" />
+            <label class="lbl">Crop Kiri (<span id="valLeft">0</span>%)</label>
+            <input type="range" id="cropLeft" min="0" max="30" value="0" />
           </div>
           <div>
-            <span class="hint">Tinggi: <b id="mbHVal">9</b>%</span>
-            <input type="range" id="mbH" min="3" max="30" value="9" />
+            <label class="lbl">Crop Kanan (<span id="valRight">0</span>%)</label>
+            <input type="range" id="cropRight" min="0" max="30" value="0" />
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- TAB 3: Badge & Hook -->
-    <div class="panel" id="tab-text">
-      <h2>Label Kategori & Headline</h2>
-      <p class="sub">Gaya "Story Card" ala Reels viral (label atas, judul merah, & CTA).</p>
-
-      <label class="field-label">Label Kategori (Atas)</label>
-      <input type="text" id="badgeInput" placeholder="Contoh: KELUH KESAH NETIZEN" value="KELUH KESAH NETIZEN" />
-
-      <label class="field-label">Headline / Hook Utama</label>
-      <input type="text" id="hookInput" placeholder="Contoh: AKIBAT TERLALU BAIK SAMA TETANGGA..." />
-
-      <label class="field-label">Teks CTA Bawah</label>
-      <input type="text" id="ctaInput" value="BACA DI CAPTION" />
-
-      <label class="field-label">Watermark / Akun (Opsional)</label>
-      <input type="text" id="watermarkInput" placeholder="@namakamu" />
-
-      <label class="field-label">Ukuran Card Screenshot (<span id="scaleVal">90</span>%)</label>
-      <input type="range" id="imgScale" min="60" max="100" value="90" />
-    </div>
-
-    <!-- TAB 4: Tema -->
-    <div class="panel" id="tab-theme">
-      <h2>Pilih Tema Background</h2>
-      <p class="sub">Pilih background gradient atau upload foto blur sendiri.</p>
-      <div class="theme-grid" id="themeGrid"></div>
-
-      <label class="field-label">Atau Upload Foto Background (Blur)</label>
-      <label class="upload-label" for="bgFileInput" style="padding:14px;">
-        <strong>🖼 Pilih Foto Background</strong>
-        <span>Otomatis diblur agar cerita tetap mudah dibaca</span>
-        <input type="file" id="bgFileInput" accept="image/*" />
-      </label>
-    </div>
-
-    <!-- TAB 5: Durasi -->
-    <div class="panel" id="tab-duration">
-      <h2>Durasi & Animasi Video</h2>
-      <p class="sub">Atur panjang video Reels dan efek gerak halus.</p>
-
-      <label class="field-label">Pilih Durasi (Detik)</label>
-      <div class="chips" id="durationChips">
-        <button class="chip" data-sec="5">5 dtk</button>
-        <button class="chip active" data-sec="7">7 dtk</button>
-        <button class="chip" data-sec="10">10 dtk</button>
-        <button class="chip" data-sec="15">15 dtk</button>
-        <button class="chip" data-sec="30">30 dtk</button>
+      <!-- TAB: BLUR USERNAME -->
+      <div class="panel" id="tab-blur">
+        <div class="panel-title">Sensor Username <span>Auto AI atau Manual</span></div>
+        <div class="toggle-row">
+          <span>Aktifkan Blur Username</span>
+          <input type="checkbox" id="blurEnabled" checked />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="lbl">Kekuatan (<span id="blurAmtVal">16</span>px)</label>
+            <input type="range" id="blurAmount" min="4" max="40" value="16" />
+          </div>
+          <div>
+            <label class="lbl">Gaya Sensor</label>
+            <select id="blurStyle">
+              <option value="blur">Blur Halus</option>
+              <option value="pixel">Kotak Hitam</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <button class="btn-sec" id="btnAddManualBlur">➕ Tambah Sensor</button>
+          <button class="btn-sec" id="btnClearBlur">🗑 Hapus Semua</button>
+        </div>
+        <div class="ai-msg" id="blurInfo">Area sensor aktif: 0 kotak.</div>
+        <div id="manualBlurControls" style="display:none; margin-top:6px;">
+          <div class="grid-2">
+            <div><label class="lbl">Y (<span id="mbYVal">12</span>%)</label><input type="range" id="mbY" min="0" max="90" value="12" /></div>
+            <div><label class="lbl">X (<span id="mbXVal">5</span>%)</label><input type="range" id="mbX" min="0" max="85" value="5" /></div>
+            <div><label class="lbl">Lebar (<span id="mbWVal">48</span>%)</label><input type="range" id="mbW" min="10" max="90" value="48" /></div>
+            <div><label class="lbl">Tinggi (<span id="mbHVal">9</span>%)</label><input type="range" id="mbH" min="3" max="30" value="9" /></div>
+          </div>
+        </div>
       </div>
 
-      <label class="field-label">Durasi Custom (detik)</label>
-      <input type="number" id="customDuration" min="2" max="60" value="7" />
+      <!-- TAB: TEKS / OVERLAY -->
+      <div class="panel" id="tab-text">
+        <div class="panel-title">Teks & Overlay Reels <span>Gaya Story Card</span></div>
+        <label class="lbl">Label Kategori (Atas)</label>
+        <input type="text" id="badgeInput" value="KELUH KESAH NETIZEN" placeholder="Contoh: KELUH KESAH NETIZEN" />
 
-      <label class="field-label">Gaya Animasi</label>
-      <select id="animStyle">
-        <option value="zoom">Zoom In Halus</option>
-        <option value="float">Mengambang (Floating)</option>
-        <option value="static">Diam (Statis)</option>
-      </select>
-    </div>
+        <label class="lbl">Headline / Hook Utama</label>
+        <input type="text" id="hookInput" placeholder="Judul hook yang bikin penasaran..." />
+
+        <div class="grid-2">
+          <div>
+            <label class="lbl">CTA Bawah</label>
+            <input type="text" id="ctaInput" value="BACA DI CAPTION" />
+          </div>
+          <div>
+            <label class="lbl">Watermark Akun</label>
+            <input type="text" id="watermarkInput" placeholder="@namakamu" />
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: TEMA -->
+      <div class="panel" id="tab-theme">
+        <div class="panel-title">Background & Tema <span>Gradasi atau foto blur</span></div>
+        <div class="grid-3" id="themeGrid"></div>
+        <label class="upload-btn" for="bgFileInput" style="margin-top:8px; padding:9px;">
+          <span>🖼 Upload Foto Background (Blur)</span>
+          <input type="file" id="bgFileInput" accept="image/*" />
+        </label>
+      </div>
+
+      <!-- TAB: EKSPOR & DURASI -->
+      <div class="panel" id="tab-export">
+        <div class="panel-title">Durasi, Animasi & FPS <span>Output MP4 / WebM</span></div>
+        <label class="lbl">Durasi Video (Detik)</label>
+        <div class="chips" id="durationChips">
+          <button class="chip" data-sec="5">5s</button>
+          <button class="chip active" data-sec="7">7s</button>
+          <button class="chip" data-sec="10">10s</button>
+          <button class="chip" data-sec="15">15s</button>
+          <button class="chip" data-sec="30">30s</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="lbl">Durasi Custom (s)</label>
+            <input type="number" id="customDuration" min="2" max="60" value="7" />
+          </div>
+          <div>
+            <label class="lbl">Frame Rate (FPS)</label>
+            <select id="fpsSelect">
+              <option value="24">24 FPS</option>
+              <option value="30" selected>30 FPS</option>
+              <option value="60">60 FPS</option>
+            </select>
+          </div>
+        </div>
+        <label class="lbl">Gaya Animasi Kartu</label>
+        <select id="animStyle">
+          <option value="zoom">Zoom In Halus</option>
+          <option value="float">Mengambang (Floating)</option>
+          <option value="static">Diam (Statis)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- BOTTOM ICON DOCK -->
+    <nav class="dock">
+      <button class="dock-btn active" data-tab="tab-media"><span class="ico">📸</span>Media & AI</button>
+      <button class="dock-btn" data-tab="tab-transform"><span class="ico">✋</span>Posisi</button>
+      <button class="dock-btn" data-tab="tab-blur"><span class="ico">🙈</span>Sensor</button>
+      <button class="dock-btn" data-tab="tab-text"><span class="ico">🔤</span>Teks</button>
+      <button class="dock-btn" data-tab="tab-theme"><span class="ico">🎨</span>Tema</button>
+      <button class="dock-btn" data-tab="tab-export"><span class="ico">⚙️</span>Video</button>
+    </nav>
   </div>
 
   <script>
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
 
+    const resolutions = {
+      '720x1280':  { w: 720,  h: 1280, bitrate: 4000000,  label: '720p' },
+      '1080x1920': { w: 1080, h: 1920, bitrate: 8000000,  label: '1080p' },
+      '1440x2560': { w: 1440, h: 2560, bitrate: 12000000, label: '2K' },
+      '2160x3840': { w: 2160, h: 3840, bitrate: 18000000, label: '4K' }
+    };
+
     const themes = [
-      { id: 'dark', name: 'Midnight', type: 'grad', colors: ['#141e30', '#243b55'] },
-      { id: 'urban', name: 'Dark Urban', type: 'grad', colors: ['#1c1c1e', '#3a3a40'] },
-      { id: 'purple', name: 'Violet', type: 'grad', colors: ['#2b1055', '#6a11cb'] },
-      { id: 'crimson', name: 'Crimson', type: 'grad', colors: ['#2b0a0a', '#7f1d1d'] },
-      { id: 'emerald', name: 'Emerald', type: 'grad', colors: ['#0f2027', '#2c5364'] },
-      { id: 'black', name: 'AMOLED', type: 'solid', color: '#09090d' }
+      { id: 'dark',    name: 'Midnight', type: 'grad',  colors: ['#141e30', '#243b55'] },
+      { id: 'urban',   name: 'Urban',    type: 'grad',  colors: ['#1c1c1e', '#3a3a40'] },
+      { id: 'purple',  name: 'Violet',   type: 'grad',  colors: ['#2b1055', '#6a11cb'] },
+      { id: 'crimson', name: 'Crimson',  type: 'grad',  colors: ['#2b0a0a', '#7f1d1d'] },
+      { id: 'emerald', name: 'Emerald',  type: 'grad',  colors: ['#0f2027', '#2c5364'] },
+      { id: 'black',   name: 'AMOLED',   type: 'solid', color: '#08080c' }
     ];
 
     let state = {
+      resKey: '1080x1920',
+      fps: 30,
       theme: themes[0],
       userImg: null,
       userImgDataUrl: null,
       bgImg: null,
       crop: { top: 0, bottom: 0, left: 0, right: 0 },
+      // Posisi kartu bebas (normalisasi terhadap 1080x1920)
+      cardX: 0,
+      cardY: 0,
+      scale: 0.90,
+      radius: 28,
       blurEnabled: true,
       blurAmount: 16,
       blurStyle: 'blur',
       blurBoxes: [],
-      scale: 0.90,
-      radius: 28,
       badge: 'KELUH KESAH NETIZEN',
       hookText: '',
       ctaText: 'BACA DI CAPTION',
@@ -390,12 +481,43 @@
       duration: 7,
       anim: 'zoom',
       showSafeZone: false,
+      snapX: false,
+      snapY: false,
       playing: false,
       animStart: 0,
       rafId: null
     };
 
-    // Init themes
+    function updateStatusPill() {
+      const r = resolutions[state.resKey];
+      document.getElementById('exportStatus').textContent = `${r.w}×${r.h} · ${state.fps}fps`;
+    }
+
+    // Resolusi & FPS
+    document.getElementById('resSelect').onchange = e => {
+      state.resKey = e.target.value;
+      const r = resolutions[state.resKey];
+      canvas.width = r.w;
+      canvas.height = r.h;
+      updateStatusPill();
+      drawFrame(0);
+    };
+    document.getElementById('fpsSelect').onchange = e => {
+      state.fps = Number(e.target.value);
+      updateStatusPill();
+    };
+
+    // Bottom Dock Tabs
+    document.querySelectorAll('.dock-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    // Init Themes
     const themeGrid = document.getElementById('themeGrid');
     themes.forEach((t, idx) => {
       const div = document.createElement('div');
@@ -412,26 +534,17 @@
       themeGrid.appendChild(div);
     });
 
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
-      };
-    });
-
     // Upload Screenshot
     document.getElementById('fileInput').addEventListener('change', function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (evt) {
+      reader.onload = evt => {
         const img = new Image();
-        img.onload = function () {
+        img.onload = () => {
           state.userImg = img;
           state.userImgDataUrl = evt.target.result;
+          state.cardX = 0; state.cardY = 0;
           setCrop(0, 0, 0, 0);
           state.blurBoxes = [];
           updateBlurInfo();
@@ -442,22 +555,93 @@
       reader.readAsDataURL(file);
     });
 
-    // Upload BG
+    // Upload Custom BG
     document.getElementById('bgFileInput').addEventListener('change', function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (evt) {
+      reader.onload = evt => {
         const img = new Image();
-        img.onload = function () {
-          state.bgImg = img;
-          drawFrame(0);
-        };
+        img.onload = () => { state.bgImg = img; drawFrame(0); };
         img.src = evt.target.result;
       };
       reader.readAsDataURL(file);
     });
 
+    // --- KONTROL DRAG & PINCH-TO-ZOOM LANGSUNG DI PREVIEW ---
+    let pointers = new Map();
+    let dragStart = null;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+
+    function getCanvasDelta(dxPx, dyPx) {
+      const rect = canvas.getBoundingClientRect();
+      // Kembalikan ke skala referensi 1080x1920
+      return {
+        dx: dxPx * (1080 / rect.width),
+        dy: dyPx * (1920 / rect.height)
+      };
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        dragStart = { x: e.clientX, y: e.clientY, origX: state.cardX, origY: state.cardY };
+      } else if (pointers.size === 2) {
+        const pts = [...pointers.values()];
+        pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        pinchStartScale = state.scale;
+      }
+      document.getElementById('stageHint').style.opacity = '0';
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 1 && dragStart && state.userImg) {
+        const d = getCanvasDelta(e.clientX - dragStart.x, e.clientY - dragStart.y);
+        let nx = dragStart.origX + d.dx;
+        let ny = dragStart.origY + d.dy;
+
+        // Snap ke tengah (magnet ringan)
+        state.snapX = Math.abs(nx) < 18;
+        state.snapY = Math.abs(ny) < 18;
+        if (state.snapX) nx = 0;
+        if (state.snapY) ny = 0;
+
+        state.cardX = Math.max(-520, Math.min(520, nx));
+        state.cardY = Math.max(-720, Math.min(720, ny));
+        drawFrame(0);
+      } else if (pointers.size === 2 && state.userImg) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchStartDist > 10) {
+          const nextScale = Math.max(0.35, Math.min(1.5, pinchStartScale * (dist / pinchStartDist)));
+          state.scale = nextScale;
+          const pct = Math.round(nextScale * 100);
+          document.getElementById('imgScale').value = pct;
+          document.getElementById('scaleVal').textContent = pct;
+          drawFrame(0);
+        }
+      }
+    });
+
+    function endPointer(e) {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinchStartDist = 0;
+      if (pointers.size === 0) {
+        dragStart = null;
+        state.snapX = false;
+        state.snapY = false;
+        drawFrame(0);
+      }
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+
+    // Transform & Crop controls
     function setCrop(top, bottom, left, right) {
       state.crop = { top, bottom, left, right };
       document.getElementById('cropTop').value = top;
@@ -469,7 +653,6 @@
       document.getElementById('valLeft').textContent = Math.round(left);
       document.getElementById('valRight').textContent = Math.round(right);
     }
-
     ['Top', 'Bottom', 'Left', 'Right'].forEach(side => {
       document.getElementById('crop' + side).oninput = e => {
         const val = Number(e.target.value);
@@ -478,7 +661,25 @@
         drawFrame(0);
       };
     });
-    document.getElementById('btnResetCrop').onclick = () => {
+    document.getElementById('imgScale').oninput = e => {
+      state.scale = e.target.value / 100;
+      document.getElementById('scaleVal').textContent = e.target.value;
+      drawFrame(0);
+    };
+    document.getElementById('imgRadius').oninput = e => {
+      state.radius = Number(e.target.value);
+      document.getElementById('radiusVal').textContent = e.target.value;
+      drawFrame(0);
+    };
+    document.getElementById('btnCenterCard').onclick = () => {
+      state.cardX = 0; state.cardY = 0; drawFrame(0);
+    };
+    document.getElementById('btnResetTransform').onclick = () => {
+      state.cardX = 0; state.cardY = 0; state.scale = 0.90; state.radius = 28;
+      document.getElementById('imgScale').value = 90;
+      document.getElementById('scaleVal').textContent = 90;
+      document.getElementById('imgRadius').value = 28;
+      document.getElementById('radiusVal').textContent = 28;
       setCrop(0, 0, 0, 0);
       drawFrame(0);
     };
@@ -487,28 +688,20 @@
     function updateBlurInfo() {
       document.getElementById('blurInfo').textContent = `Area sensor aktif: ${state.blurBoxes.length} kotak.`;
     }
-    document.getElementById('blurEnabled').onchange = e => {
-      state.blurEnabled = e.target.checked;
-      drawFrame(0);
-    };
+    document.getElementById('blurEnabled').onchange = e => { state.blurEnabled = e.target.checked; drawFrame(0); };
     document.getElementById('blurAmount').oninput = e => {
       state.blurAmount = Number(e.target.value);
       document.getElementById('blurAmtVal').textContent = e.target.value;
       drawFrame(0);
     };
-    document.getElementById('blurStyle').onchange = e => {
-      state.blurStyle = e.target.value;
-      drawFrame(0);
-    };
+    document.getElementById('blurStyle').onchange = e => { state.blurStyle = e.target.value; drawFrame(0); };
     document.getElementById('btnAddManualBlur').onclick = () => {
       state.blurEnabled = true;
       document.getElementById('blurEnabled').checked = true;
       state.blurBoxes.push([120, 50, 210, 530]);
       document.getElementById('manualBlurControls').style.display = 'block';
-      document.getElementById('mbY').value = 12;
-      document.getElementById('mbX').value = 5;
-      document.getElementById('mbW').value = 48;
-      document.getElementById('mbH').value = 9;
+      document.getElementById('mbY').value = 12; document.getElementById('mbX').value = 5;
+      document.getElementById('mbW').value = 48; document.getElementById('mbH').value = 9;
       updateBlurInfo();
       drawFrame(0);
     };
@@ -520,7 +713,7 @@
     };
     ['mbY', 'mbX', 'mbW', 'mbH'].forEach(id => {
       document.getElementById(id).oninput = () => {
-        if (state.blurBoxes.length === 0) return;
+        if (!state.blurBoxes.length) return;
         const y = Number(document.getElementById('mbY').value);
         const x = Number(document.getElementById('mbX').value);
         const w = Number(document.getElementById('mbW').value);
@@ -534,19 +727,13 @@
       };
     });
 
-    // Text inputs
+    // Text & Animation
     document.getElementById('badgeInput').oninput = e => { state.badge = e.target.value; drawFrame(0); };
     document.getElementById('hookInput').oninput = e => { state.hookText = e.target.value; drawFrame(0); };
     document.getElementById('ctaInput').oninput = e => { state.ctaText = e.target.value; drawFrame(0); };
     document.getElementById('watermarkInput').oninput = e => { state.watermark = e.target.value.trim(); drawFrame(0); };
-    document.getElementById('imgScale').oninput = e => {
-      state.scale = e.target.value / 100;
-      document.getElementById('scaleVal').textContent = e.target.value;
-      drawFrame(0);
-    };
     document.getElementById('animStyle').onchange = e => { state.anim = e.target.value; drawFrame(0); };
 
-    // Duration
     document.querySelectorAll('#durationChips .chip').forEach(chip => {
       chip.onclick = () => {
         document.querySelectorAll('#durationChips .chip').forEach(c => c.classList.remove('active'));
@@ -559,7 +746,7 @@
       state.duration = Math.max(2, Math.min(60, Number(e.target.value) || 7));
     };
 
-    // Safe Zone & Preview
+    // Safe Zone & Play Preview
     document.getElementById('btnSafeZone').onclick = function () {
       state.showSafeZone = !state.showSafeZone;
       this.classList.toggle('active', state.showSafeZone);
@@ -576,7 +763,7 @@
       state.playing = true;
       state.animStart = performance.now();
       this.textContent = '⏹ Stop';
-      const loop = (now) => {
+      const loop = now => {
         if (!state.playing) return;
         const elapsed = ((now - state.animStart) / 1000) % state.duration;
         drawFrame(elapsed / state.duration);
@@ -614,14 +801,16 @@
       return lines;
     }
 
+    // Skala proporsional agar layout tetap identik di 720p, 1080p, 2K, dan 4K
     function drawFrame(progress) {
       const W = canvas.width, H = canvas.height;
+      const S = W / 1080; // scale factor resolusi
       ctx.clearRect(0, 0, W, H);
 
       // Background
       if (state.bgImg) {
         ctx.save();
-        ctx.filter = 'blur(22px) brightness(0.48)';
+        ctx.filter = `blur(${22 * S}px) brightness(0.48)`;
         const sc = Math.max(W / state.bgImg.width, H / state.bgImg.height) * 1.1;
         ctx.drawImage(state.bgImg, (W - state.bgImg.width * sc) / 2, (H - state.bgImg.height * sc) / 2, state.bgImg.width * sc, state.bgImg.height * sc);
         ctx.restore();
@@ -636,82 +825,80 @@
         ctx.fillRect(0, 0, W, H);
       }
 
-      let cursorY = 230;
+      let cursorY = 230 * S;
 
       // 1. Category Badge
       if (state.badge.trim()) {
         ctx.save();
-        ctx.font = '800 30px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.font = `800 ${30 * S}px -apple-system, BlinkMacSystemFont, sans-serif`;
         const txt = state.badge.trim().toUpperCase();
         const tw = ctx.measureText(txt).width;
-        const bw = tw + 56, bh = 62;
-        const bx = (W - bw) / 2;
-        roundRect(ctx, bx, cursorY, bw, bh, 12);
+        const bw = tw + 56 * S, bh = 62 * S;
+        roundRect(ctx, (W - bw) / 2, cursorY, bw, bh, 12 * S);
         ctx.fillStyle = '#0f0f15';
         ctx.fill();
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3 * S;
         ctx.strokeStyle = 'rgba(255,255,255,0.25)';
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(txt, W / 2, cursorY + bh / 2 + 1);
+        ctx.fillText(txt, W / 2, cursorY + bh / 2 + 1 * S);
         ctx.restore();
-        cursorY += bh + 34;
+        cursorY += bh + 34 * S;
       }
 
       // 2. Headline / Hook
       if (state.hookText.trim()) {
         ctx.save();
-        ctx.font = '900 54px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.font = `900 ${54 * S}px -apple-system, BlinkMacSystemFont, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        const lines = getLines(ctx, state.hookText.trim().toUpperCase(), W - 180);
+        const lines = getLines(ctx, state.hookText.trim().toUpperCase(), W - 180 * S);
         lines.slice(0, 3).forEach(line => {
           const lw = ctx.measureText(line).width;
-          roundRect(ctx, (W - lw) / 2 - 22, cursorY - 6, lw + 44, 68, 10);
+          roundRect(ctx, (W - lw) / 2 - 22 * S, cursorY - 6 * S, lw + 44 * S, 68 * S, 10 * S);
           ctx.fillStyle = '#d32f2f';
           ctx.fill();
           ctx.fillStyle = '#ffffff';
           ctx.fillText(line, W / 2, cursorY);
-          cursorY += 74;
+          cursorY += 74 * S;
         });
         ctx.restore();
-        cursorY += 28;
+        cursorY += 28 * S;
       }
 
-      // 3. Cropped Screenshot Card + Blur Username
-      let animScale = 1, offsetY = 0;
+      // 3. Cropped & Draggable Screenshot Card
+      let animScale = 1, animY = 0;
       if (state.anim === 'zoom') animScale = 1 + 0.04 * progress;
-      if (state.anim === 'float') offsetY = Math.sin(progress * Math.PI * 2) * 14;
+      if (state.anim === 'float') animY = Math.sin(progress * Math.PI * 2) * 14 * S;
 
       if (state.userImg) {
-        const iw = state.userImg.width;
-        const ih = state.userImg.height;
+        const iw = state.userImg.width, ih = state.userImg.height;
         const sx = (state.crop.left / 100) * iw;
         const sy = (state.crop.top / 100) * ih;
         const sw = Math.max(40, iw * (1 - (state.crop.left + state.crop.right) / 100));
         const sh = Math.max(40, ih * (1 - (state.crop.top + state.crop.bottom) / 100));
 
-        const availH = Math.max(400, (H - 340) - cursorY);
+        const availH = Math.max(400 * S, (H - 340 * S) - cursorY);
         const maxW = W * state.scale;
         const ratio = Math.min(maxW / sw, availH / sh);
         const dw = sw * ratio * animScale;
         const dh = sh * ratio * animScale;
-        const dx = (W - dw) / 2;
-        const dy = cursorY + (availH - dh) / 2 + offsetY;
+        const dx = (W - dw) / 2 + state.cardX * S;
+        const dy = cursorY + (availH - dh) / 2 + state.cardY * S + animY;
 
         ctx.save();
         ctx.shadowColor = 'rgba(0,0,0,0.6)';
-        ctx.shadowBlur = 45;
-        ctx.shadowOffsetY = 18;
-        roundRect(ctx, dx, dy, dw, dh, state.radius);
+        ctx.shadowBlur = 45 * S;
+        ctx.shadowOffsetY = 18 * S;
+        roundRect(ctx, dx, dy, dw, dh, state.radius * S);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.restore();
 
         ctx.save();
-        roundRect(ctx, dx, dy, dw, dh, state.radius);
+        roundRect(ctx, dx, dy, dw, dh, state.radius * S);
         ctx.clip();
         ctx.drawImage(state.userImg, sx, sy, sw, sh, dx, dy, dw, dh);
 
@@ -727,20 +914,19 @@
             const by = dy + ((byOrig - sy) / sh) * dh;
             const bw = (bwOrig / sw) * dw;
             const bh = (bhOrig / sh) * dh;
-
             if (bw <= 2 || bh <= 2) return;
 
             if (state.blurStyle === 'pixel') {
               ctx.save();
-              roundRect(ctx, bx, by, bw, bh, 8);
+              roundRect(ctx, bx, by, bw, bh, 8 * S);
               ctx.fillStyle = '#111118';
               ctx.fill();
               ctx.restore();
             } else {
               ctx.save();
-              roundRect(ctx, bx, by, bw, bh, 8);
+              roundRect(ctx, bx, by, bw, bh, 8 * S);
               ctx.clip();
-              ctx.filter = `blur(${state.blurAmount}px)`;
+              ctx.filter = `blur(${state.blurAmount * S}px)`;
               ctx.drawImage(state.userImg, sx, sy, sw, sh, dx, dy, dw, dh);
               ctx.restore();
             }
@@ -751,41 +937,57 @@
         ctx.save();
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(255,255,255,0.55)';
-        ctx.font = '600 38px -apple-system, sans-serif';
-        ctx.fillText('Upload screenshot dulu', W / 2, H / 2 + 40);
-        ctx.font = '400 28px -apple-system, sans-serif';
-        ctx.fillText('Lalu ketuk AI Auto-Crop', W / 2, H / 2 + 95);
+        ctx.font = `600 ${38 * S}px -apple-system, sans-serif`;
+        ctx.fillText('Ketuk Media & AI', W / 2, H / 2 + 20 * S);
+        ctx.font = `400 ${28 * S}px -apple-system, sans-serif`;
+        ctx.fillText('untuk impor screenshot', W / 2, H / 2 + 72 * S);
+        ctx.restore();
+      }
+
+      // Snap Guides saat drag
+      if (state.snapX) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(162, 155, 254, 0.9)';
+        ctx.lineWidth = 3 * S;
+        ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+        ctx.restore();
+      }
+      if (state.snapY) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(162, 155, 254, 0.9)';
+        ctx.lineWidth = 3 * S;
+        ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
         ctx.restore();
       }
 
       // 4. CTA Badge
       if (state.ctaText.trim()) {
         ctx.save();
-        ctx.font = '800 26px -apple-system, sans-serif';
+        ctx.font = `800 ${26 * S}px -apple-system, sans-serif`;
         const txt = state.ctaText.trim().toUpperCase();
         const tw = ctx.measureText(txt).width;
-        const bw = tw + 48, bh = 52;
-        const by = H - 300;
+        const bw = tw + 48 * S, bh = 52 * S;
+        const by = H - 300 * S;
         roundRect(ctx, (W - bw) / 2, by, bw, bh, 999);
         ctx.fillStyle = 'rgba(0,0,0,0.75)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2 * S;
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(txt, W / 2, by + bh / 2 + 1);
+        ctx.fillText(txt, W / 2, by + bh / 2 + 1 * S);
         ctx.restore();
       }
 
       // Watermark
       if (state.watermark) {
         ctx.save();
-        ctx.font = '600 28px -apple-system, sans-serif';
+        ctx.font = `600 ${28 * S}px -apple-system, sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(255,255,255,0.7)';
-        ctx.fillText(state.watermark, W / 2, H - 220);
+        ctx.fillText(state.watermark, W / 2, H - 220 * S);
         ctx.restore();
       }
 
@@ -793,12 +995,12 @@
       if (state.showSafeZone) {
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 82, 82, 0.9)';
-        ctx.lineWidth = 4;
-        ctx.setLineDash([16, 12]);
-        ctx.strokeRect(80, 180, W - 220, H - 520);
+        ctx.lineWidth = 4 * S;
+        ctx.setLineDash([16 * S, 12 * S]);
+        ctx.strokeRect(80 * S, 180 * S, W - 220 * S, H - 520 * S);
         ctx.fillStyle = 'rgba(255, 82, 82, 0.9)';
-        ctx.font = '700 26px sans-serif';
-        ctx.fillText('SAFE ZONE REELS', 100, 165);
+        ctx.font = `700 ${26 * S}px sans-serif`;
+        ctx.fillText('SAFE ZONE REELS', 100 * S, 165 * S);
         ctx.restore();
       }
     }
@@ -808,97 +1010,76 @@
       const prev = state.showSafeZone;
       state.showSafeZone = false;
       drawFrame(0);
+      const r = resolutions[state.resKey];
       const a = document.createElement('a');
-      a.download = `reuploadr-${Date.now()}.png`;
+      a.download = `reuploadr-${r.label}-${Date.now()}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
       state.showSafeZone = prev;
       drawFrame(0);
     };
 
-    // SHARE KE FACEBOOK / REELS (Web Share API + Auto-Copy Caption)
-    document.getElementById('btnShareFb').onclick = async function () {
+    // Share FB (Web Share API)
+    document.getElementById('btnShareFb').onclick = async () => {
       const status = document.getElementById('exportStatus');
-      const captionBox = document.getElementById('aiCaptionBox');
-      const captionText = (captionBox && captionBox.textContent.trim()) ? captionBox.textContent.trim() : '';
-
+      const captionText = (document.getElementById('aiCaptionBox').textContent || '').trim();
       if (captionText && navigator.clipboard) {
         try { await navigator.clipboard.writeText(captionText); } catch (_) {}
       }
-
-      const prevSafe = state.showSafeZone;
+      const prev = state.showSafeZone;
       state.showSafeZone = false;
       drawFrame(0);
-
-      canvas.toBlob(async (blob) => {
-        state.showSafeZone = prevSafe;
+      canvas.toBlob(async blob => {
+        state.showSafeZone = prev;
         drawFrame(0);
-        if (!blob) {
-          status.textContent = 'Gagal menyiapkan gambar untuk dibagikan.';
-          return;
-        }
+        if (!blob) { status.textContent = 'Gagal share.'; return; }
         const file = new File([blob], `reuploadr-${Date.now()}.png`, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
-            await navigator.share({
-              files: [file],
-              title: 'Reuploadr Reels',
-              text: captionText
-            });
-            status.textContent = captionText
-              ? '✅ Menu share dibuka & caption sudah disalin!'
-              : '✅ Menu share dibuka!';
+            await navigator.share({ files: [file], title: 'Reuploadr', text: captionText });
+            status.textContent = 'Share dibuka!';
           } catch (err) {
-            if (err.name !== 'AbortError') status.textContent = 'Batal berbagi: ' + err.message;
+            if (err.name !== 'AbortError') status.textContent = 'Batal share';
           }
         } else {
           const a = document.createElement('a');
           a.download = file.name;
           a.href = URL.createObjectURL(blob);
           a.click();
-          status.textContent = captionText
-            ? 'Gambar diunduh & caption disalin! Silakan upload manual ke FB.'
-            : 'Gambar diunduh! Silakan upload manual ke FB.';
+          status.textContent = 'PNG diunduh & caption disalin';
         }
       }, 'image/png');
     };
 
-    // Export MP4 1080p (1080x1920 Full HD · Bitrate 8 Mbps)
+    // Export MP4 / WebM Multi-Resolusi
     document.getElementById('btnExportVideo').onclick = function () {
       const btn = this, status = document.getElementById('exportStatus');
       if (typeof MediaRecorder === 'undefined') {
-        status.textContent = 'Browser tidak mendukung rekam video. Gunakan tombol PNG.';
+        status.textContent = 'Browser tidak dukung rekam video';
         return;
       }
-
+      const r = resolutions[state.resKey];
       const prev = state.showSafeZone;
       state.showSafeZone = false;
       btn.disabled = true;
-      btn.textContent = '⏳ Merender 1080p...';
+      btn.textContent = `Render ${r.label}...`;
 
       const candidates = [
         { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
         { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
         { mime: 'video/mp4', ext: 'mp4' },
         { mime: 'video/webm;codecs=vp9', ext: 'webm' },
-        { mime: 'video/webm;codecs=vp8', ext: 'webm' },
         { mime: 'video/webm', ext: 'webm' }
       ];
-
       let selected = candidates.find(c => MediaRecorder.isTypeSupported(c.mime)) || { mime: '', ext: 'webm' };
-      const opts = { videoBitsPerSecond: 8000000 };
+      const opts = { videoBitsPerSecond: r.bitrate };
       if (selected.mime) opts.mimeType = selected.mime;
 
-      status.textContent = `Merender ${selected.ext.toUpperCase()} 1080×1920 (${state.duration} dtk)...`;
-
-      const stream = canvas.captureStream(30);
+      status.textContent = `Merender ${r.label} ${selected.ext.toUpperCase()}...`;
+      const stream = canvas.captureStream(state.fps);
       let recorder;
-      try {
-        recorder = new MediaRecorder(stream, opts);
-      } catch (e) {
-        recorder = new MediaRecorder(stream);
-        selected = { mime: 'video/webm', ext: 'webm' };
-      }
+      try { recorder = new MediaRecorder(stream, opts); }
+      catch (_) { recorder = new MediaRecorder(stream); selected = { mime: 'video/webm', ext: 'webm' }; }
 
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
@@ -909,26 +1090,21 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `reuploadr-1080p-${state.duration}s.${ext}`;
+        a.download = `reuploadr-${r.label}-${state.duration}s.${ext}`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-
         state.showSafeZone = prev;
         btn.disabled = false;
-        btn.textContent = '🎬 Export MP4';
-        status.textContent = `✅ Selesai! Video ${ext.toUpperCase()} 1080p berhasil diunduh.`;
+        btn.textContent = 'Export';
+        status.textContent = `✅ ${r.label} ${ext.toUpperCase()} selesai!`;
         drawFrame(0);
       };
 
       recorder.start();
       const start = performance.now();
-      const step = (now) => {
+      const step = now => {
         const elapsed = (now - start) / 1000;
-        if (elapsed >= state.duration) {
-          drawFrame(1);
-          recorder.stop();
-          return;
-        }
+        if (elapsed >= state.duration) { drawFrame(1); recorder.stop(); return; }
         drawFrame(elapsed / state.duration);
         requestAnimationFrame(step);
       };
@@ -941,64 +1117,41 @@
     document.getElementById('btnSaveKey').onclick = () => {
       localStorage.setItem('reuploadr_gemini_key', apiKeyInput.value.trim());
       const st = document.getElementById('aiStatus');
-      st.className = 'status-msg ok';
-      st.textContent = '✅ API Key tersimpan di HP!';
+      st.className = 'ai-msg ok'; st.textContent = '✅ API Key tersimpan!';
     };
 
     const modelSelectEl = document.getElementById('modelSelect');
     const customModelEl = document.getElementById('customModelInput');
     const savedModel = localStorage.getItem('reuploadr_gemini_model');
     if (savedModel) {
-      if ([...modelSelectEl.options].some(o => o.value === savedModel)) {
-        modelSelectEl.value = savedModel;
-      } else {
-        modelSelectEl.value = 'custom';
-        customModelEl.style.display = 'block';
-        customModelEl.value = savedModel;
-      }
+      if ([...modelSelectEl.options].some(o => o.value === savedModel)) modelSelectEl.value = savedModel;
+      else { modelSelectEl.value = 'custom'; customModelEl.style.display = 'block'; customModelEl.value = savedModel; }
     }
     modelSelectEl.onchange = () => {
       customModelEl.style.display = modelSelectEl.value === 'custom' ? 'block' : 'none';
-      if (modelSelectEl.value !== 'custom') {
-        localStorage.setItem('reuploadr_gemini_model', modelSelectEl.value);
-      }
+      if (modelSelectEl.value !== 'custom') localStorage.setItem('reuploadr_gemini_model', modelSelectEl.value);
     };
-    customModelEl.oninput = () => {
-      localStorage.setItem('reuploadr_gemini_model', customModelEl.value.trim());
-    };
+    customModelEl.oninput = () => localStorage.setItem('reuploadr_gemini_model', customModelEl.value.trim());
 
-    // AI AUTO-CROP + AUTO-BLUR USERNAME + HEADLINE + CAPTION
+    // AI Auto-Crop & Auto-Blur
     document.getElementById('btnAiAutoCrop').onclick = async () => {
       const key = apiKeyInput.value.trim();
       const btn = document.getElementById('btnAiAutoCrop');
       const status = document.getElementById('aiStatus');
-
-      if (!state.userImgDataUrl) {
-        status.className = 'status-msg err';
-        status.textContent = 'Upload screenshot dulu dari galeri HP.';
-        return;
-      }
-      if (!key) {
-        status.className = 'status-msg err';
-        status.textContent = 'Masukkan Gemini API Key dulu (bisa didapat gratis di Google AI Studio).';
-        return;
-      }
+      if (!state.userImgDataUrl) { status.className = 'ai-msg err'; status.textContent = 'Pilih screenshot dulu.'; return; }
+      if (!key) { status.className = 'ai-msg err'; status.textContent = 'Isi Gemini API Key dulu.'; return; }
 
       const selectedModel = modelSelectEl.value === 'custom'
         ? (customModelEl.value.trim() || 'gemini-3.5-flash')
         : modelSelectEl.value;
 
       btn.disabled = true;
-      btn.textContent = '⏳ Mendeteksi cerita & username...';
-      status.className = 'status-msg';
-      status.textContent = `Menggunakan model ${selectedModel}...`;
+      btn.textContent = '⏳ Memproses...';
+      status.className = 'ai-msg';
+      status.textContent = `Menganalisis dengan ${selectedModel}...`;
 
       const base64Data = state.userImgDataUrl.split(',')[1];
-      const mimeType = state.userImgDataUrl.substring(
-        state.userImgDataUrl.indexOf(':') + 1,
-        state.userImgDataUrl.indexOf(';')
-      ) || 'image/png';
-
+      const mimeType = state.userImgDataUrl.substring(state.userImgDataUrl.indexOf(':') + 1, state.userImgDataUrl.indexOf(';')) || 'image/png';
       const prompt = `Analisis screenshot aplikasi sosmed ini.
 1. Temukan bounding box TEPAT untuk area konten postingan/cerita utama saja (BUANG status bar atas HP, header navigasi aplikasi, tombol navigasi bawah HP, dan area kosong).
 2. Temukan SEMUA bounding box untuk username, nama akun, handle (@...), dan foto profil agar bisa disensor/blur.
@@ -1019,50 +1172,34 @@ Semua koordinat memakai skala 0 sampai 1000.`;
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: mimeType, data: base64Data } }
-                ]
-              }]
+              contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64Data } }] }]
             })
           }
         );
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || 'Gagal memanggil Gemini API');
-
         const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const cleaned = raw.replace(/```json|```/g, '').trim();
-        const parsed = JSON.parse(cleaned);
+        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
 
         if (Array.isArray(parsed.box_2d) && parsed.box_2d.length === 4) {
           const [ymin, xmin, ymax, xmax] = parsed.box_2d;
-          const topPct = Math.max(0, Math.min(45, ymin / 10));
-          const leftPct = Math.max(0, Math.min(30, xmin / 10));
-          const bottomPct = Math.max(0, Math.min(45, (1000 - ymax) / 10));
-          const rightPct = Math.max(0, Math.min(30, (1000 - xmax) / 10));
-          setCrop(topPct, bottomPct, leftPct, rightPct);
+          setCrop(
+            Math.max(0, Math.min(45, ymin / 10)),
+            Math.max(0, Math.min(45, (1000 - ymax) / 10)),
+            Math.max(0, Math.min(30, xmin / 10)),
+            Math.max(0, Math.min(30, (1000 - xmax) / 10))
+          );
         }
-
         if (Array.isArray(parsed.blur_boxes)) {
           state.blurBoxes = parsed.blur_boxes.filter(b => Array.isArray(b) && b.length === 4);
           updateBlurInfo();
         }
-
-        if (parsed.badge) {
-          state.badge = parsed.badge;
-          document.getElementById('badgeInput').value = parsed.badge;
-        }
-        if (parsed.headline) {
-          state.hookText = parsed.headline;
-          document.getElementById('hookInput').value = parsed.headline;
-        }
-
+        if (parsed.badge) { state.badge = parsed.badge; document.getElementById('badgeInput').value = parsed.badge; }
+        if (parsed.headline) { state.hookText = parsed.headline; document.getElementById('hookInput').value = parsed.headline; }
         if (parsed.caption) {
           const box = document.getElementById('aiCaptionBox');
           const copyBtn = document.getElementById('btnCopyCaption');
-          box.style.display = 'block';
-          copyBtn.style.display = 'block';
+          box.style.display = 'block'; copyBtn.style.display = 'block';
           box.textContent = parsed.caption;
           copyBtn.onclick = () => {
             navigator.clipboard.writeText(parsed.caption);
@@ -1070,16 +1207,16 @@ Semua koordinat memakai skala 0 sampai 1000.`;
             setTimeout(() => copyBtn.textContent = '📋 Salin Caption', 1500);
           };
         }
-
+        state.cardX = 0; state.cardY = 0;
         drawFrame(0);
-        status.className = 'status-msg ok';
-        status.textContent = `✅ Selesai! Crop otomatis & ${state.blurBoxes.length} area username disensor.`;
+        status.className = 'ai-msg ok';
+        status.textContent = `✅ Selesai! Auto-crop & ${state.blurBoxes.length} sensor aktif.`;
       } catch (err) {
-        status.className = 'status-msg err';
+        status.className = 'ai-msg err';
         status.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = '✂️ AI Auto-Crop, Blur & Buat Konten';
+        btn.textContent = '✨ AI Auto-Crop & Blur';
       }
     };
 
