@@ -30,11 +30,7 @@
       background: var(--bg); color: var(--text);
     }
 
-    /* App Shell Layout (CapCut / VN style) */
-    .app {
-      display: flex; flex-direction: column;
-      height: 100dvh; width: 100%;
-    }
+    .app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
 
     /* Top Bar */
     .topbar {
@@ -52,7 +48,6 @@
       font-weight: 900; font-size: 14px; color: #fff;
     }
     .brand span { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
-
     .topbar-right { display: flex; align-items: center; gap: 6px; }
     .res-pill {
       background: var(--surface-2); color: var(--text);
@@ -66,7 +61,7 @@
     }
     .btn-export:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Center Stage (Canvas Preview) */
+    /* Center Stage */
     .stage {
       flex: 1 1 auto; min-height: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -81,23 +76,19 @@
       background: #000;
       box-shadow: 0 12px 36px rgba(0,0,0,0.7);
       position: relative;
-      touch-action: none; /* Penting untuk drag & pinch-to-zoom */
+      touch-action: none;
     }
-    canvas {
-      width: 100%; height: 100%; display: block;
-      cursor: grab;
-    }
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
     canvas:active { cursor: grabbing; }
-
     .stage-badge {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
       background: rgba(0,0,0,0.68); color: #fff;
       font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.15);
-      pointer-events: none; white-space: nowrap;
+      pointer-events: none; white-space: nowrap; transition: opacity 0.25s;
     }
 
-    /* Quick Playback Bar */
+    /* Transport Bar */
     .transport {
       flex: 0 0 38px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -119,9 +110,9 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;
     }
 
-    /* Bottom Drawer Panel */
+    /* Bottom Drawer */
     .drawer {
-      flex: 0 0 215px;
+      flex: 0 0 218px;
       background: var(--surface);
       overflow-y: auto;
       padding: 12px 14px 16px;
@@ -134,10 +125,9 @@
     }
     .panel-title span { font-size: 10px; font-weight: 500; color: var(--muted); }
 
-    /* Form & Controls */
     .upload-btn {
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; padding: 12px; border-radius: 10px;
+      width: 100%; padding: 11px; border-radius: 10px;
       border: 1.5px dashed var(--accent-2); background: rgba(108, 92, 231, 0.12);
       color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
     }
@@ -202,7 +192,7 @@
       font-size: 11px; line-height: 1.4; white-space: pre-wrap;
     }
 
-    /* Bottom Tool Dock (Icon Navigation) */
+    /* Bottom Dock */
     .dock {
       flex: 0 0 58px;
       display: flex; align-items: stretch;
@@ -224,7 +214,6 @@
 </head>
 <body>
   <div class="app">
-    <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand">
         <div class="logo">R</div>
@@ -241,7 +230,6 @@
       </div>
     </header>
 
-    <!-- PREVIEW STAGE -->
     <main class="stage">
       <div class="canvas-wrap" id="canvasWrap">
         <canvas id="canvas" width="1080" height="1920"></canvas>
@@ -249,7 +237,6 @@
       </div>
     </main>
 
-    <!-- TRANSPORT / QUICK ACTIONS -->
     <div class="transport">
       <div class="transport-left">
         <button class="t-btn" id="btnPlayPreview">▶ Play</button>
@@ -262,7 +249,6 @@
       </div>
     </div>
 
-    <!-- BOTTOM TOOL DRAWER -->
     <section class="drawer">
       <!-- TAB: MEDIA & AI -->
       <div class="panel active" id="tab-media">
@@ -294,35 +280,20 @@
 
       <!-- TAB: TRANSFORM & CROP -->
       <div class="panel" id="tab-transform">
-        <div class="panel-title">Posisi & Crop Kartu <span>Bisa digeser langsung di preview</span></div>
+        <div class="panel-title">Posisi & Crop Kartu <span>Geser langsung di preview</span></div>
         <div class="grid-2">
           <button class="btn-sec" id="btnCenterCard">⌖ Posisi Tengah</button>
           <button class="btn-sec" id="btnResetTransform">↺ Reset Posisi & Crop</button>
         </div>
-
         <label class="lbl">Ukuran Kartu (<span id="scaleVal">90</span>%)</label>
         <input type="range" id="imgScale" min="35" max="150" value="90" />
-
         <label class="lbl">Sudut Membulat (<span id="radiusVal">28</span>px)</label>
         <input type="range" id="imgRadius" min="0" max="90" value="28" />
-
         <div class="grid-2">
-          <div>
-            <label class="lbl">Crop Atas (<span id="valTop">0</span>%)</label>
-            <input type="range" id="cropTop" min="0" max="45" value="0" />
-          </div>
-          <div>
-            <label class="lbl">Crop Bawah (<span id="valBottom">0</span>%)</label>
-            <input type="range" id="cropBottom" min="0" max="45" value="0" />
-          </div>
-          <div>
-            <label class="lbl">Crop Kiri (<span id="valLeft">0</span>%)</label>
-            <input type="range" id="cropLeft" min="0" max="30" value="0" />
-          </div>
-          <div>
-            <label class="lbl">Crop Kanan (<span id="valRight">0</span>%)</label>
-            <input type="range" id="cropRight" min="0" max="30" value="0" />
-          </div>
+          <div><label class="lbl">Crop Atas (<span id="valTop">0</span>%)</label><input type="range" id="cropTop" min="0" max="45" value="0" /></div>
+          <div><label class="lbl">Crop Bawah (<span id="valBottom">0</span>%)</label><input type="range" id="cropBottom" min="0" max="45" value="0" /></div>
+          <div><label class="lbl">Crop Kiri (<span id="valLeft">0</span>%)</label><input type="range" id="cropLeft" min="0" max="30" value="0" /></div>
+          <div><label class="lbl">Crop Kanan (<span id="valRight">0</span>%)</label><input type="range" id="cropRight" min="0" max="30" value="0" /></div>
         </div>
       </div>
 
@@ -334,10 +305,7 @@
           <input type="checkbox" id="blurEnabled" checked />
         </div>
         <div class="grid-2">
-          <div>
-            <label class="lbl">Kekuatan (<span id="blurAmtVal">16</span>px)</label>
-            <input type="range" id="blurAmount" min="4" max="40" value="16" />
-          </div>
+          <div><label class="lbl">Kekuatan (<span id="blurAmtVal">16</span>px)</label><input type="range" id="blurAmount" min="4" max="40" value="16" /></div>
           <div>
             <label class="lbl">Gaya Sensor</label>
             <select id="blurStyle">
@@ -366,30 +334,30 @@
         <div class="panel-title">Teks & Overlay Reels <span>Gaya Story Card</span></div>
         <label class="lbl">Label Kategori (Atas)</label>
         <input type="text" id="badgeInput" value="KELUH KESAH NETIZEN" placeholder="Contoh: KELUH KESAH NETIZEN" />
-
         <label class="lbl">Headline / Hook Utama</label>
         <input type="text" id="hookInput" placeholder="Judul hook yang bikin penasaran..." />
-
         <div class="grid-2">
-          <div>
-            <label class="lbl">CTA Bawah</label>
-            <input type="text" id="ctaInput" value="BACA DI CAPTION" />
-          </div>
-          <div>
-            <label class="lbl">Watermark Akun</label>
-            <input type="text" id="watermarkInput" placeholder="@namakamu" />
-          </div>
+          <div><label class="lbl">CTA Bawah</label><input type="text" id="ctaInput" value="BACA DI CAPTION" /></div>
+          <div><label class="lbl">Watermark Akun</label><input type="text" id="watermarkInput" placeholder="@namakamu" /></div>
         </div>
       </div>
 
-      <!-- TAB: TEMA -->
+      <!-- TAB: TEMA & VIDEO BACKGROUND -->
       <div class="panel" id="tab-theme">
-        <div class="panel-title">Background & Tema <span>Gradasi atau foto blur</span></div>
+        <div class="panel-title">Background & Tema <span>Gradasi, foto, atau video</span></div>
         <div class="grid-3" id="themeGrid"></div>
         <label class="upload-btn" for="bgFileInput" style="margin-top:8px; padding:9px;">
           <span>🖼 Upload Foto Background (Blur)</span>
           <input type="file" id="bgFileInput" accept="image/*" />
         </label>
+        <label class="upload-btn" for="bgVideoInput" style="margin-top:8px; padding:9px; border-color:#00b894; background:rgba(0,184,148,0.12);">
+          <span>🎬 Upload Video Background (MP4/WebM)</span>
+          <input type="file" id="bgVideoInput" accept="video/*" />
+        </label>
+        <div class="grid-2" id="bgVideoControls" style="display:none; margin-top:6px;">
+          <button class="btn-sec" id="btnRemoveBgVideo">🗑 Hapus Video BG</button>
+          <button class="btn-sec" id="btnToggleBgBlur">💧 Blur BG: ON</button>
+        </div>
       </div>
 
       <!-- TAB: EKSPOR & DURASI -->
@@ -404,10 +372,7 @@
           <button class="chip" data-sec="30">30s</button>
         </div>
         <div class="grid-2">
-          <div>
-            <label class="lbl">Durasi Custom (s)</label>
-            <input type="number" id="customDuration" min="2" max="60" value="7" />
-          </div>
+          <div><label class="lbl">Durasi Custom (s)</label><input type="number" id="customDuration" min="2" max="60" value="7" /></div>
           <div>
             <label class="lbl">Frame Rate (FPS)</label>
             <select id="fpsSelect">
@@ -426,7 +391,6 @@
       </div>
     </section>
 
-    <!-- BOTTOM ICON DOCK -->
     <nav class="dock">
       <button class="dock-btn active" data-tab="tab-media"><span class="ico">📸</span>Media & AI</button>
       <button class="dock-btn" data-tab="tab-transform"><span class="ico">✋</span>Posisi</button>
@@ -464,10 +428,10 @@
       userImg: null,
       userImgDataUrl: null,
       bgImg: null,
+      bgVideo: null,
+      bgVideoBlur: true,
       crop: { top: 0, bottom: 0, left: 0, right: 0 },
-      // Posisi kartu bebas (normalisasi terhadap 1080x1920)
-      cardX: 0,
-      cardY: 0,
+      cardX: 0, cardY: 0,
       scale: 0.90,
       radius: 28,
       blurEnabled: true,
@@ -481,8 +445,7 @@
       duration: 7,
       anim: 'zoom',
       showSafeZone: false,
-      snapX: false,
-      snapY: false,
+      snapX: false, snapY: false,
       playing: false,
       animStart: 0,
       rafId: null
@@ -493,21 +456,16 @@
       document.getElementById('exportStatus').textContent = `${r.w}×${r.h} · ${state.fps}fps`;
     }
 
-    // Resolusi & FPS
     document.getElementById('resSelect').onchange = e => {
       state.resKey = e.target.value;
       const r = resolutions[state.resKey];
-      canvas.width = r.w;
-      canvas.height = r.h;
-      updateStatusPill();
-      drawFrame(0);
+      canvas.width = r.w; canvas.height = r.h;
+      updateStatusPill(); drawFrame(0);
     };
     document.getElementById('fpsSelect').onchange = e => {
-      state.fps = Number(e.target.value);
-      updateStatusPill();
+      state.fps = Number(e.target.value); updateStatusPill();
     };
 
-    // Bottom Dock Tabs
     document.querySelectorAll('.dock-btn').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
@@ -517,7 +475,6 @@
       };
     });
 
-    // Init Themes
     const themeGrid = document.getElementById('themeGrid');
     themes.forEach((t, idx) => {
       const div = document.createElement('div');
@@ -529,12 +486,12 @@
         div.classList.add('active');
         state.theme = t;
         state.bgImg = null;
+        if (state.bgVideo) { state.bgVideo.pause(); URL.revokeObjectURL(state.bgVideo.src); state.bgVideo = null; document.getElementById('bgVideoControls').style.display = 'none'; }
         drawFrame(0);
       };
       themeGrid.appendChild(div);
     });
 
-    // Upload Screenshot
     document.getElementById('fileInput').addEventListener('change', function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -555,10 +512,10 @@
       reader.readAsDataURL(file);
     });
 
-    // Upload Custom BG
     document.getElementById('bgFileInput').addEventListener('change', function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (state.bgVideo) { state.bgVideo.pause(); URL.revokeObjectURL(state.bgVideo.src); state.bgVideo = null; document.getElementById('bgVideoControls').style.display = 'none'; }
       const reader = new FileReader();
       reader.onload = evt => {
         const img = new Image();
@@ -568,27 +525,59 @@
       reader.readAsDataURL(file);
     });
 
-    // --- KONTROL DRAG & PINCH-TO-ZOOM LANGSUNG DI PREVIEW ---
+    // Video Background
+    document.getElementById('bgVideoInput').addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (state.bgVideo) {
+        state.bgVideo.pause();
+        URL.revokeObjectURL(state.bgVideo.src);
+      }
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.src = url;
+      vid.loop = true;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.onloadeddata = () => {
+        state.bgImg = null;
+        state.bgVideo = vid;
+        vid.play().catch(() => {});
+        document.getElementById('bgVideoControls').style.display = 'grid';
+        drawFrame(0);
+      };
+    });
+
+    document.getElementById('btnRemoveBgVideo').onclick = () => {
+      if (state.bgVideo) {
+        state.bgVideo.pause();
+        URL.revokeObjectURL(state.bgVideo.src);
+        state.bgVideo = null;
+      }
+      document.getElementById('bgVideoControls').style.display = 'none';
+      drawFrame(0);
+    };
+
+    document.getElementById('btnToggleBgBlur').onclick = function () {
+      state.bgVideoBlur = !state.bgVideoBlur;
+      this.textContent = state.bgVideoBlur ? '💧 Blur BG: ON' : '💧 Blur BG: OFF';
+      drawFrame(0);
+    };
+
+    // Drag & Pinch-to-Zoom
     let pointers = new Map();
-    let dragStart = null;
-    let pinchStartDist = 0;
-    let pinchStartScale = 1;
+    let dragStart = null, pinchStartDist = 0, pinchStartScale = 1;
 
     function getCanvasDelta(dxPx, dyPx) {
       const rect = canvas.getBoundingClientRect();
-      // Kembalikan ke skala referensi 1080x1920
-      return {
-        dx: dxPx * (1080 / rect.width),
-        dy: dyPx * (1920 / rect.height)
-      };
+      return { dx: dxPx * (1080 / rect.width), dy: dyPx * (1920 / rect.height) };
     }
 
     canvas.addEventListener('pointerdown', e => {
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.size === 1) {
-        dragStart = { x: e.clientX, y: e.clientY, origX: state.cardX, origY: state.cardY };
-      } else if (pointers.size === 2) {
+      if (pointers.size === 1) dragStart = { x: e.clientX, y: e.clientY, origX: state.cardX, origY: state.cardY };
+      else if (pointers.size === 2) {
         const pts = [...pointers.values()];
         pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         pinchStartScale = state.scale;
@@ -599,18 +588,11 @@
     canvas.addEventListener('pointermove', e => {
       if (!pointers.has(e.pointerId)) return;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
       if (pointers.size === 1 && dragStart && state.userImg) {
         const d = getCanvasDelta(e.clientX - dragStart.x, e.clientY - dragStart.y);
-        let nx = dragStart.origX + d.dx;
-        let ny = dragStart.origY + d.dy;
-
-        // Snap ke tengah (magnet ringan)
-        state.snapX = Math.abs(nx) < 18;
-        state.snapY = Math.abs(ny) < 18;
-        if (state.snapX) nx = 0;
-        if (state.snapY) ny = 0;
-
+        let nx = dragStart.origX + d.dx, ny = dragStart.origY + d.dy;
+        state.snapX = Math.abs(nx) < 18; state.snapY = Math.abs(ny) < 18;
+        if (state.snapX) nx = 0; if (state.snapY) ny = 0;
         state.cardX = Math.max(-520, Math.min(520, nx));
         state.cardY = Math.max(-720, Math.min(720, ny));
         drawFrame(0);
@@ -618,9 +600,8 @@
         const pts = [...pointers.values()];
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (pinchStartDist > 10) {
-          const nextScale = Math.max(0.35, Math.min(1.5, pinchStartScale * (dist / pinchStartDist)));
-          state.scale = nextScale;
-          const pct = Math.round(nextScale * 100);
+          state.scale = Math.max(0.35, Math.min(1.5, pinchStartScale * (dist / pinchStartDist)));
+          const pct = Math.round(state.scale * 100);
           document.getElementById('imgScale').value = pct;
           document.getElementById('scaleVal').textContent = pct;
           drawFrame(0);
@@ -631,103 +612,64 @@
     function endPointer(e) {
       pointers.delete(e.pointerId);
       if (pointers.size < 2) pinchStartDist = 0;
-      if (pointers.size === 0) {
-        dragStart = null;
-        state.snapX = false;
-        state.snapY = false;
-        drawFrame(0);
-      }
+      if (pointers.size === 0) { dragStart = null; state.snapX = false; state.snapY = false; drawFrame(0); }
     }
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
 
-    // Transform & Crop controls
     function setCrop(top, bottom, left, right) {
       state.crop = { top, bottom, left, right };
-      document.getElementById('cropTop').value = top;
-      document.getElementById('cropBottom').value = bottom;
-      document.getElementById('cropLeft').value = left;
-      document.getElementById('cropRight').value = right;
-      document.getElementById('valTop').textContent = Math.round(top);
-      document.getElementById('valBottom').textContent = Math.round(bottom);
-      document.getElementById('valLeft').textContent = Math.round(left);
-      document.getElementById('valRight').textContent = Math.round(right);
+      ['Top', 'Bottom', 'Left', 'Right'].forEach(s => {
+        const v = state.crop[s.toLowerCase()];
+        document.getElementById('crop' + s).value = v;
+        document.getElementById('val' + s).textContent = Math.round(v);
+      });
     }
     ['Top', 'Bottom', 'Left', 'Right'].forEach(side => {
       document.getElementById('crop' + side).oninput = e => {
-        const val = Number(e.target.value);
-        state.crop[side.toLowerCase()] = val;
-        document.getElementById('val' + side).textContent = val;
+        state.crop[side.toLowerCase()] = Number(e.target.value);
+        document.getElementById('val' + side).textContent = e.target.value;
         drawFrame(0);
       };
     });
-    document.getElementById('imgScale').oninput = e => {
-      state.scale = e.target.value / 100;
-      document.getElementById('scaleVal').textContent = e.target.value;
-      drawFrame(0);
-    };
-    document.getElementById('imgRadius').oninput = e => {
-      state.radius = Number(e.target.value);
-      document.getElementById('radiusVal').textContent = e.target.value;
-      drawFrame(0);
-    };
-    document.getElementById('btnCenterCard').onclick = () => {
-      state.cardX = 0; state.cardY = 0; drawFrame(0);
-    };
+    document.getElementById('imgScale').oninput = e => { state.scale = e.target.value / 100; document.getElementById('scaleVal').textContent = e.target.value; drawFrame(0); };
+    document.getElementById('imgRadius').oninput = e => { state.radius = Number(e.target.value); document.getElementById('radiusVal').textContent = e.target.value; drawFrame(0); };
+    document.getElementById('btnCenterCard').onclick = () => { state.cardX = 0; state.cardY = 0; drawFrame(0); };
     document.getElementById('btnResetTransform').onclick = () => {
       state.cardX = 0; state.cardY = 0; state.scale = 0.90; state.radius = 28;
-      document.getElementById('imgScale').value = 90;
-      document.getElementById('scaleVal').textContent = 90;
-      document.getElementById('imgRadius').value = 28;
-      document.getElementById('radiusVal').textContent = 28;
-      setCrop(0, 0, 0, 0);
-      drawFrame(0);
+      document.getElementById('imgScale').value = 90; document.getElementById('scaleVal').textContent = 90;
+      document.getElementById('imgRadius').value = 28; document.getElementById('radiusVal').textContent = 28;
+      setCrop(0, 0, 0, 0); drawFrame(0);
     };
 
-    // Blur controls
-    function updateBlurInfo() {
-      document.getElementById('blurInfo').textContent = `Area sensor aktif: ${state.blurBoxes.length} kotak.`;
-    }
+    function updateBlurInfo() { document.getElementById('blurInfo').textContent = `Area sensor aktif: ${state.blurBoxes.length} kotak.`; }
     document.getElementById('blurEnabled').onchange = e => { state.blurEnabled = e.target.checked; drawFrame(0); };
-    document.getElementById('blurAmount').oninput = e => {
-      state.blurAmount = Number(e.target.value);
-      document.getElementById('blurAmtVal').textContent = e.target.value;
-      drawFrame(0);
-    };
+    document.getElementById('blurAmount').oninput = e => { state.blurAmount = Number(e.target.value); document.getElementById('blurAmtVal').textContent = e.target.value; drawFrame(0); };
     document.getElementById('blurStyle').onchange = e => { state.blurStyle = e.target.value; drawFrame(0); };
     document.getElementById('btnAddManualBlur').onclick = () => {
-      state.blurEnabled = true;
-      document.getElementById('blurEnabled').checked = true;
+      state.blurEnabled = true; document.getElementById('blurEnabled').checked = true;
       state.blurBoxes.push([120, 50, 210, 530]);
       document.getElementById('manualBlurControls').style.display = 'block';
       document.getElementById('mbY').value = 12; document.getElementById('mbX').value = 5;
       document.getElementById('mbW').value = 48; document.getElementById('mbH').value = 9;
-      updateBlurInfo();
-      drawFrame(0);
+      updateBlurInfo(); drawFrame(0);
     };
     document.getElementById('btnClearBlur').onclick = () => {
-      state.blurBoxes = [];
-      document.getElementById('manualBlurControls').style.display = 'none';
-      updateBlurInfo();
-      drawFrame(0);
+      state.blurBoxes = []; document.getElementById('manualBlurControls').style.display = 'none';
+      updateBlurInfo(); drawFrame(0);
     };
     ['mbY', 'mbX', 'mbW', 'mbH'].forEach(id => {
       document.getElementById(id).oninput = () => {
         if (!state.blurBoxes.length) return;
-        const y = Number(document.getElementById('mbY').value);
-        const x = Number(document.getElementById('mbX').value);
-        const w = Number(document.getElementById('mbW').value);
-        const h = Number(document.getElementById('mbH').value);
-        document.getElementById('mbYVal').textContent = y;
-        document.getElementById('mbXVal').textContent = x;
-        document.getElementById('mbWVal').textContent = w;
-        document.getElementById('mbHVal').textContent = h;
+        const y = Number(document.getElementById('mbY').value), x = Number(document.getElementById('mbX').value);
+        const w = Number(document.getElementById('mbW').value), h = Number(document.getElementById('mbH').value);
+        document.getElementById('mbYVal').textContent = y; document.getElementById('mbXVal').textContent = x;
+        document.getElementById('mbWVal').textContent = w; document.getElementById('mbHVal').textContent = h;
         state.blurBoxes[state.blurBoxes.length - 1] = [y * 10, x * 10, (y + h) * 10, (x + w) * 10];
         drawFrame(0);
       };
     });
 
-    // Text & Animation
     document.getElementById('badgeInput').oninput = e => { state.badge = e.target.value; drawFrame(0); };
     document.getElementById('hookInput').oninput = e => { state.hookText = e.target.value; drawFrame(0); };
     document.getElementById('ctaInput').oninput = e => { state.ctaText = e.target.value; drawFrame(0); };
@@ -742,27 +684,17 @@
         document.getElementById('customDuration').value = state.duration;
       };
     });
-    document.getElementById('customDuration').oninput = e => {
-      state.duration = Math.max(2, Math.min(60, Number(e.target.value) || 7));
-    };
+    document.getElementById('customDuration').oninput = e => { state.duration = Math.max(2, Math.min(60, Number(e.target.value) || 7)); };
 
-    // Safe Zone & Play Preview
     document.getElementById('btnSafeZone').onclick = function () {
-      state.showSafeZone = !state.showSafeZone;
-      this.classList.toggle('active', state.showSafeZone);
-      drawFrame(0);
+      state.showSafeZone = !state.showSafeZone; this.classList.toggle('active', state.showSafeZone); drawFrame(0);
     };
     document.getElementById('btnPlayPreview').onclick = function () {
       if (state.playing) {
-        state.playing = false;
-        cancelAnimationFrame(state.rafId);
-        this.textContent = '▶ Play';
-        drawFrame(0);
-        return;
+        state.playing = false; cancelAnimationFrame(state.rafId); this.textContent = '▶ Play'; drawFrame(0); return;
       }
-      state.playing = true;
-      state.animStart = performance.now();
-      this.textContent = '⏹ Stop';
+      state.playing = true; state.animStart = performance.now(); this.textContent = '⏹ Stop';
+      if (state.bgVideo) state.bgVideo.play().catch(() => {});
       const loop = now => {
         if (!state.playing) return;
         const elapsed = ((now - state.animStart) / 1000) % state.duration;
@@ -772,43 +704,37 @@
       state.rafId = requestAnimationFrame(loop);
     };
 
-    // Drawing Helpers
     function roundRect(ctx, x, y, w, h, r) {
       r = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
+      ctx.beginPath(); ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     }
 
     function getLines(ctx, text, maxWidth) {
-      const words = text.split(' ');
-      const lines = [];
-      let line = '';
+      const words = text.split(' '), lines = []; let line = '';
       for (let i = 0; i < words.length; i++) {
         const test = line + words[i] + ' ';
-        if (ctx.measureText(test).width > maxWidth && i > 0) {
-          lines.push(line.trim());
-          line = words[i] + ' ';
-        } else {
-          line = test;
-        }
+        if (ctx.measureText(test).width > maxWidth && i > 0) { lines.push(line.trim()); line = words[i] + ' '; }
+        else line = test;
       }
       if (line.trim()) lines.push(line.trim());
       return lines;
     }
 
-    // Skala proporsional agar layout tetap identik di 720p, 1080p, 2K, dan 4K
     function drawFrame(progress) {
-      const W = canvas.width, H = canvas.height;
-      const S = W / 1080; // scale factor resolusi
+      const W = canvas.width, H = canvas.height, S = W / 1080;
       ctx.clearRect(0, 0, W, H);
 
-      // Background
-      if (state.bgImg) {
+      // Background Video / Image / Theme
+      if (state.bgVideo && state.bgVideo.readyState >= 2) {
+        ctx.save();
+        ctx.filter = state.bgVideoBlur ? `blur(${14 * S}px) brightness(0.55)` : 'brightness(0.8)';
+        const vw = state.bgVideo.videoWidth, vh = state.bgVideo.videoHeight;
+        const sc = Math.max(W / vw, H / vh) * (state.bgVideoBlur ? 1.08 : 1.0);
+        ctx.drawImage(state.bgVideo, (W - vw * sc) / 2, (H - vh * sc) / 2, vw * sc, vh * sc);
+        ctx.restore();
+      } else if (state.bgImg) {
         ctx.save();
         ctx.filter = `blur(${22 * S}px) brightness(0.48)`;
         const sc = Math.max(W / state.bgImg.width, H / state.bgImg.height) * 1.1;
@@ -816,253 +742,145 @@
         ctx.restore();
       } else if (state.theme.type === 'grad') {
         const g = ctx.createLinearGradient(0, 0, W, H);
-        g.addColorStop(0, state.theme.colors[0]);
-        g.addColorStop(1, state.theme.colors[1]);
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
+        g.addColorStop(0, state.theme.colors[0]); g.addColorStop(1, state.theme.colors[1]);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       } else {
-        ctx.fillStyle = state.theme.color;
-        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = state.theme.color; ctx.fillRect(0, 0, W, H);
       }
 
       let cursorY = 230 * S;
 
-      // 1. Category Badge
       if (state.badge.trim()) {
         ctx.save();
         ctx.font = `800 ${30 * S}px -apple-system, BlinkMacSystemFont, sans-serif`;
-        const txt = state.badge.trim().toUpperCase();
-        const tw = ctx.measureText(txt).width;
+        const txt = state.badge.trim().toUpperCase(), tw = ctx.measureText(txt).width;
         const bw = tw + 56 * S, bh = 62 * S;
         roundRect(ctx, (W - bw) / 2, cursorY, bw, bh, 12 * S);
-        ctx.fillStyle = '#0f0f15';
-        ctx.fill();
-        ctx.lineWidth = 3 * S;
-        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0f0f15'; ctx.fill();
+        ctx.lineWidth = 3 * S; ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(txt, W / 2, cursorY + bh / 2 + 1 * S);
-        ctx.restore();
-        cursorY += bh + 34 * S;
+        ctx.restore(); cursorY += bh + 34 * S;
       }
 
-      // 2. Headline / Hook
       if (state.hookText.trim()) {
         ctx.save();
         ctx.font = `900 ${54 * S}px -apple-system, BlinkMacSystemFont, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        const lines = getLines(ctx, state.hookText.trim().toUpperCase(), W - 180 * S);
-        lines.slice(0, 3).forEach(line => {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        getLines(ctx, state.hookText.trim().toUpperCase(), W - 180 * S).slice(0, 3).forEach(line => {
           const lw = ctx.measureText(line).width;
           roundRect(ctx, (W - lw) / 2 - 22 * S, cursorY - 6 * S, lw + 44 * S, 68 * S, 10 * S);
-          ctx.fillStyle = '#d32f2f';
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(line, W / 2, cursorY);
+          ctx.fillStyle = '#d32f2f'; ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.fillText(line, W / 2, cursorY);
           cursorY += 74 * S;
         });
-        ctx.restore();
-        cursorY += 28 * S;
+        ctx.restore(); cursorY += 28 * S;
       }
 
-      // 3. Cropped & Draggable Screenshot Card
       let animScale = 1, animY = 0;
       if (state.anim === 'zoom') animScale = 1 + 0.04 * progress;
       if (state.anim === 'float') animY = Math.sin(progress * Math.PI * 2) * 14 * S;
 
       if (state.userImg) {
         const iw = state.userImg.width, ih = state.userImg.height;
-        const sx = (state.crop.left / 100) * iw;
-        const sy = (state.crop.top / 100) * ih;
+        const sx = (state.crop.left / 100) * iw, sy = (state.crop.top / 100) * ih;
         const sw = Math.max(40, iw * (1 - (state.crop.left + state.crop.right) / 100));
         const sh = Math.max(40, ih * (1 - (state.crop.top + state.crop.bottom) / 100));
-
         const availH = Math.max(400 * S, (H - 340 * S) - cursorY);
-        const maxW = W * state.scale;
-        const ratio = Math.min(maxW / sw, availH / sh);
-        const dw = sw * ratio * animScale;
-        const dh = sh * ratio * animScale;
+        const ratio = Math.min((W * state.scale) / sw, availH / sh);
+        const dw = sw * ratio * animScale, dh = sh * ratio * animScale;
         const dx = (W - dw) / 2 + state.cardX * S;
         const dy = cursorY + (availH - dh) / 2 + state.cardY * S + animY;
 
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.6)';
-        ctx.shadowBlur = 45 * S;
-        ctx.shadowOffsetY = 18 * S;
-        roundRect(ctx, dx, dy, dw, dh, state.radius * S);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
+        ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 45 * S; ctx.shadowOffsetY = 18 * S;
+        roundRect(ctx, dx, dy, dw, dh, state.radius * S); ctx.fillStyle = '#ffffff'; ctx.fill();
         ctx.restore();
 
         ctx.save();
-        roundRect(ctx, dx, dy, dw, dh, state.radius * S);
-        ctx.clip();
+        roundRect(ctx, dx, dy, dw, dh, state.radius * S); ctx.clip();
         ctx.drawImage(state.userImg, sx, sy, sw, sh, dx, dy, dw, dh);
-
         if (state.blurEnabled && state.blurBoxes.length > 0) {
-          state.blurBoxes.forEach(box => {
-            const [ymin, xmin, ymax, xmax] = box;
-            const bxOrig = (xmin / 1000) * iw;
-            const byOrig = (ymin / 1000) * ih;
-            const bwOrig = ((xmax - xmin) / 1000) * iw;
-            const bhOrig = ((ymax - ymin) / 1000) * ih;
-
-            const bx = dx + ((bxOrig - sx) / sw) * dw;
-            const by = dy + ((byOrig - sy) / sh) * dh;
-            const bw = (bwOrig / sw) * dw;
-            const bh = (bhOrig / sh) * dh;
+          state.blurBoxes.forEach(([ymin, xmin, ymax, xmax]) => {
+            const bx = dx + (((xmin / 1000) * iw - sx) / sw) * dw;
+            const by = dy + (((ymin / 1000) * ih - sy) / sh) * dh;
+            const bw = ((((xmax - xmin) / 1000) * iw) / sw) * dw;
+            const bh = ((((ymax - ymin) / 1000) * ih) / sh) * dh;
             if (bw <= 2 || bh <= 2) return;
-
-            if (state.blurStyle === 'pixel') {
-              ctx.save();
-              roundRect(ctx, bx, by, bw, bh, 8 * S);
-              ctx.fillStyle = '#111118';
-              ctx.fill();
-              ctx.restore();
-            } else {
-              ctx.save();
-              roundRect(ctx, bx, by, bw, bh, 8 * S);
-              ctx.clip();
-              ctx.filter = `blur(${state.blurAmount * S}px)`;
-              ctx.drawImage(state.userImg, sx, sy, sw, sh, dx, dy, dw, dh);
-              ctx.restore();
-            }
+            ctx.save(); roundRect(ctx, bx, by, bw, bh, 8 * S);
+            if (state.blurStyle === 'pixel') { ctx.fillStyle = '#111118'; ctx.fill(); }
+            else { ctx.clip(); ctx.filter = `blur(${state.blurAmount * S}px)`; ctx.drawImage(state.userImg, sx, sy, sw, sh, dx, dy, dw, dh); }
+            ctx.restore();
           });
         }
         ctx.restore();
       } else {
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(255,255,255,0.55)';
-        ctx.font = `600 ${38 * S}px -apple-system, sans-serif`;
-        ctx.fillText('Ketuk Media & AI', W / 2, H / 2 + 20 * S);
-        ctx.font = `400 ${28 * S}px -apple-system, sans-serif`;
-        ctx.fillText('untuk impor screenshot', W / 2, H / 2 + 72 * S);
+        ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.font = `600 ${38 * S}px -apple-system, sans-serif`; ctx.fillText('Ketuk Media & AI', W / 2, H / 2 + 20 * S);
+        ctx.font = `400 ${28 * S}px -apple-system, sans-serif`; ctx.fillText('untuk impor screenshot', W / 2, H / 2 + 72 * S);
         ctx.restore();
       }
 
-      // Snap Guides saat drag
-      if (state.snapX) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(162, 155, 254, 0.9)';
-        ctx.lineWidth = 3 * S;
-        ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
-        ctx.restore();
-      }
-      if (state.snapY) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(162, 155, 254, 0.9)';
-        ctx.lineWidth = 3 * S;
-        ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
-        ctx.restore();
-      }
+      if (state.snapX) { ctx.save(); ctx.strokeStyle = 'rgba(162,155,254,0.9)'; ctx.lineWidth = 3 * S; ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.restore(); }
+      if (state.snapY) { ctx.save(); ctx.strokeStyle = 'rgba(162,155,254,0.9)'; ctx.lineWidth = 3 * S; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke(); ctx.restore(); }
 
-      // 4. CTA Badge
       if (state.ctaText.trim()) {
         ctx.save();
         ctx.font = `800 ${26 * S}px -apple-system, sans-serif`;
-        const txt = state.ctaText.trim().toUpperCase();
-        const tw = ctx.measureText(txt).width;
-        const bw = tw + 48 * S, bh = 52 * S;
-        const by = H - 300 * S;
+        const txt = state.ctaText.trim().toUpperCase(), bw = ctx.measureText(txt).width + 48 * S, bh = 52 * S, by = H - 300 * S;
         roundRect(ctx, (W - bw) / 2, by, bw, bh, 999);
-        ctx.fillStyle = 'rgba(0,0,0,0.75)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-        ctx.lineWidth = 2 * S;
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(txt, W / 2, by + bh / 2 + 1 * S);
-        ctx.restore();
+        ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2 * S; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, W / 2, by + bh / 2 + 1 * S); ctx.restore();
       }
 
-      // Watermark
       if (state.watermark) {
-        ctx.save();
-        ctx.font = `600 ${28 * S}px -apple-system, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(255,255,255,0.7)';
-        ctx.fillText(state.watermark, W / 2, H - 220 * S);
-        ctx.restore();
+        ctx.save(); ctx.font = `600 ${28 * S}px -apple-system, sans-serif`;
+        ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.fillText(state.watermark, W / 2, H - 220 * S); ctx.restore();
       }
 
-      // Safe zone
       if (state.showSafeZone) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 82, 82, 0.9)';
-        ctx.lineWidth = 4 * S;
-        ctx.setLineDash([16 * S, 12 * S]);
+        ctx.save(); ctx.strokeStyle = 'rgba(255,82,82,0.9)'; ctx.lineWidth = 4 * S; ctx.setLineDash([16 * S, 12 * S]);
         ctx.strokeRect(80 * S, 180 * S, W - 220 * S, H - 520 * S);
-        ctx.fillStyle = 'rgba(255, 82, 82, 0.9)';
-        ctx.font = `700 ${26 * S}px sans-serif`;
-        ctx.fillText('SAFE ZONE REELS', 100 * S, 165 * S);
-        ctx.restore();
+        ctx.fillStyle = 'rgba(255,82,82,0.9)'; ctx.font = `700 ${26 * S}px sans-serif`;
+        ctx.fillText('SAFE ZONE REELS', 100 * S, 165 * S); ctx.restore();
       }
     }
 
-    // Export PNG
     document.getElementById('btnExportPng').onclick = () => {
-      const prev = state.showSafeZone;
-      state.showSafeZone = false;
-      drawFrame(0);
-      const r = resolutions[state.resKey];
-      const a = document.createElement('a');
-      a.download = `reuploadr-${r.label}-${Date.now()}.png`;
-      a.href = canvas.toDataURL('image/png');
-      a.click();
-      state.showSafeZone = prev;
-      drawFrame(0);
+      const prev = state.showSafeZone; state.showSafeZone = false; drawFrame(0);
+      const r = resolutions[state.resKey], a = document.createElement('a');
+      a.download = `reuploadr-${r.label}-${Date.now()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+      state.showSafeZone = prev; drawFrame(0);
     };
 
-    // Share FB (Web Share API)
     document.getElementById('btnShareFb').onclick = async () => {
       const status = document.getElementById('exportStatus');
       const captionText = (document.getElementById('aiCaptionBox').textContent || '').trim();
-      if (captionText && navigator.clipboard) {
-        try { await navigator.clipboard.writeText(captionText); } catch (_) {}
-      }
-      const prev = state.showSafeZone;
-      state.showSafeZone = false;
-      drawFrame(0);
+      if (captionText && navigator.clipboard) { try { await navigator.clipboard.writeText(captionText); } catch (_) {} }
+      const prev = state.showSafeZone; state.showSafeZone = false; drawFrame(0);
       canvas.toBlob(async blob => {
-        state.showSafeZone = prev;
-        drawFrame(0);
+        state.showSafeZone = prev; drawFrame(0);
         if (!blob) { status.textContent = 'Gagal share.'; return; }
         const file = new File([blob], `reuploadr-${Date.now()}.png`, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: 'Reuploadr', text: captionText });
-            status.textContent = 'Share dibuka!';
-          } catch (err) {
-            if (err.name !== 'AbortError') status.textContent = 'Batal share';
-          }
+          try { await navigator.share({ files: [file], title: 'Reuploadr', text: captionText }); status.textContent = 'Share dibuka!'; }
+          catch (err) { if (err.name !== 'AbortError') status.textContent = 'Batal share'; }
         } else {
-          const a = document.createElement('a');
-          a.download = file.name;
-          a.href = URL.createObjectURL(blob);
-          a.click();
+          const a = document.createElement('a'); a.download = file.name; a.href = URL.createObjectURL(blob); a.click();
           status.textContent = 'PNG diunduh & caption disalin';
         }
       }, 'image/png');
     };
 
-    // Export MP4 / WebM Multi-Resolusi
     document.getElementById('btnExportVideo').onclick = function () {
       const btn = this, status = document.getElementById('exportStatus');
-      if (typeof MediaRecorder === 'undefined') {
-        status.textContent = 'Browser tidak dukung rekam video';
-        return;
-      }
-      const r = resolutions[state.resKey];
-      const prev = state.showSafeZone;
-      state.showSafeZone = false;
-      btn.disabled = true;
-      btn.textContent = `Render ${r.label}...`;
+      if (typeof MediaRecorder === 'undefined') { status.textContent = 'Browser tidak dukung rekam video'; return; }
+      const r = resolutions[state.resKey], prev = state.showSafeZone;
+      state.showSafeZone = false; btn.disabled = true; btn.textContent = `Render ${r.label}...`;
+      if (state.bgVideo) { state.bgVideo.currentTime = 0; state.bgVideo.play().catch(() => {}); }
 
       const candidates = [
         { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
@@ -1087,15 +905,10 @@
         const mimeType = recorder.mimeType || selected.mime || 'video/mp4';
         const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
         const blob = new Blob(chunks, { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `reuploadr-${r.label}-${state.duration}s.${ext}`;
-        a.click();
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = `reuploadr-${r.label}-${state.duration}s.${ext}`; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-        state.showSafeZone = prev;
-        btn.disabled = false;
-        btn.textContent = 'Export';
+        state.showSafeZone = prev; btn.disabled = false; btn.textContent = 'Export';
         status.textContent = `✅ ${r.label} ${ext.toUpperCase()} selesai!`;
         drawFrame(0);
       };
@@ -1111,17 +924,14 @@
       requestAnimationFrame(step);
     };
 
-    // API Key & Model Storage
     const apiKeyInput = document.getElementById('apiKeyInput');
     apiKeyInput.value = localStorage.getItem('reuploadr_gemini_key') || '';
     document.getElementById('btnSaveKey').onclick = () => {
       localStorage.setItem('reuploadr_gemini_key', apiKeyInput.value.trim());
-      const st = document.getElementById('aiStatus');
-      st.className = 'ai-msg ok'; st.textContent = '✅ API Key tersimpan!';
+      const st = document.getElementById('aiStatus'); st.className = 'ai-msg ok'; st.textContent = '✅ API Key tersimpan!';
     };
 
-    const modelSelectEl = document.getElementById('modelSelect');
-    const customModelEl = document.getElementById('customModelInput');
+    const modelSelectEl = document.getElementById('modelSelect'), customModelEl = document.getElementById('customModelInput');
     const savedModel = localStorage.getItem('reuploadr_gemini_model');
     if (savedModel) {
       if ([...modelSelectEl.options].some(o => o.value === savedModel)) modelSelectEl.value = savedModel;
@@ -1133,22 +943,14 @@
     };
     customModelEl.oninput = () => localStorage.setItem('reuploadr_gemini_model', customModelEl.value.trim());
 
-    // AI Auto-Crop & Auto-Blur
     document.getElementById('btnAiAutoCrop').onclick = async () => {
-      const key = apiKeyInput.value.trim();
-      const btn = document.getElementById('btnAiAutoCrop');
-      const status = document.getElementById('aiStatus');
+      const key = apiKeyInput.value.trim(), btn = document.getElementById('btnAiAutoCrop'), status = document.getElementById('aiStatus');
       if (!state.userImgDataUrl) { status.className = 'ai-msg err'; status.textContent = 'Pilih screenshot dulu.'; return; }
       if (!key) { status.className = 'ai-msg err'; status.textContent = 'Isi Gemini API Key dulu.'; return; }
 
-      const selectedModel = modelSelectEl.value === 'custom'
-        ? (customModelEl.value.trim() || 'gemini-3.5-flash')
-        : modelSelectEl.value;
-
-      btn.disabled = true;
-      btn.textContent = '⏳ Memproses...';
-      status.className = 'ai-msg';
-      status.textContent = `Menganalisis dengan ${selectedModel}...`;
+      const selectedModel = modelSelectEl.value === 'custom' ? (customModelEl.value.trim() || 'gemini-3.5-flash') : modelSelectEl.value;
+      btn.disabled = true; btn.textContent = '⏳ Memproses...';
+      status.className = 'ai-msg'; status.textContent = `Menganalisis dengan ${selectedModel}...`;
 
       const base64Data = state.userImgDataUrl.split(',')[1];
       const mimeType = state.userImgDataUrl.substring(state.userImgDataUrl.indexOf(':') + 1, state.userImgDataUrl.indexOf(';')) || 'image/png';
@@ -1169,11 +971,8 @@ Semua koordinat memakai skala 0 sampai 1000.`;
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(selectedModel)}:generateContent?key=${encodeURIComponent(key)}`,
           {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64Data } }] }]
-            })
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64Data } }] }] })
           }
         );
         const data = await res.json();
@@ -1197,26 +996,20 @@ Semua koordinat memakai skala 0 sampai 1000.`;
         if (parsed.badge) { state.badge = parsed.badge; document.getElementById('badgeInput').value = parsed.badge; }
         if (parsed.headline) { state.hookText = parsed.headline; document.getElementById('hookInput').value = parsed.headline; }
         if (parsed.caption) {
-          const box = document.getElementById('aiCaptionBox');
-          const copyBtn = document.getElementById('btnCopyCaption');
-          box.style.display = 'block'; copyBtn.style.display = 'block';
-          box.textContent = parsed.caption;
+          const box = document.getElementById('aiCaptionBox'), copyBtn = document.getElementById('btnCopyCaption');
+          box.style.display = 'block'; copyBtn.style.display = 'block'; box.textContent = parsed.caption;
           copyBtn.onclick = () => {
             navigator.clipboard.writeText(parsed.caption);
             copyBtn.textContent = '✅ Tersalin!';
             setTimeout(() => copyBtn.textContent = '📋 Salin Caption', 1500);
           };
         }
-        state.cardX = 0; state.cardY = 0;
-        drawFrame(0);
-        status.className = 'ai-msg ok';
-        status.textContent = `✅ Selesai! Auto-crop & ${state.blurBoxes.length} sensor aktif.`;
+        state.cardX = 0; state.cardY = 0; drawFrame(0);
+        status.className = 'ai-msg ok'; status.textContent = `✅ Selesai! Auto-crop & ${state.blurBoxes.length} sensor aktif.`;
       } catch (err) {
-        status.className = 'ai-msg err';
-        status.textContent = 'Error: ' + err.message;
+        status.className = 'ai-msg err'; status.textContent = 'Error: ' + err.message;
       } finally {
-        btn.disabled = false;
-        btn.textContent = '✨ AI Auto-Crop & Blur';
+        btn.disabled = false; btn.textContent = '✨ AI Auto-Crop & Blur';
       }
     };
 
